@@ -68,3 +68,6 @@ Claude outputs/
 # versioned figures (derived, but they are what gets cited)
 !results/figures/
 !results/figures/**
+
+# Raw eval transcripts (may contain harmful content by design; never commit)
+eval_outputs/
