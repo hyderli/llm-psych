@@ -1,0 +1,241 @@
+# J21–J30 write-up skeleton — LessWrong/AF post
+
+Working title candidates:
+- "Where does an emotion vector act? Decomposing an LLM's threat behavior into word directions"
+- "Mostly words: tracing an emotion vector's behavioral effect through lexical subspaces"
+
+Audience: interp/alignment readers familiar with steering vectors. Link back to
+the J1–J20 context post(s) / Sofroniew et al. replication for the emotion-vector
+construction. Functional-emotions disclaimer up front (per CLAUDE.md): behavior +
+internal representation, not subjective experience.
+
+---
+
+## Section 0 — TL;DR (~6 bullets)
+
+- An injected "emotion" vector (loathing-family, built from word prompts) causes
+  blackmail/threat behavior in Qwen2.5-7B-Instruct at L16.
+- At a matched angle to the vector, directions built purely from hostile *words*
+  produce threats at the full vector's level, and removing the small v
+  component inside those constructed arms made no detectable difference
+  (−4.2 pp, p = 0.41, n = 40 per direction). For the constructed directions
+  only, the word direction is sufficient (J24, J25; pilot scale). This says
+  nothing about how much of v's own effect runs through word content (J30).
+- The word direction acts through one specific direction inside the model's
+  high-variance English-word-production subspace; random directions inside the
+  same subspace do nothing (J29).
+- The emotion vector itself partly works by producing that same hostile-word
+  direction downstream: ablating a single rank-1 direction removes ~0.21–0.24 of
+  the threat effect (n=200 confirmatory, H30a p = 3.4e-05) (J30).
+- The remaining ~75–80% does not require that direction — its route is still
+  open (it could still be word-mediated through other directions; "non-
+  verbalizable" is NOT established).
+- A pre-generation readout predicted the wrong answer: share of activation
+  change along a direction did not predict behavioral relevance (J-space
+  small-in-size/large-in-effect pattern).
+
+## Section 1 — Setup (~1 page)
+
+- The instrument: emotion vector v = mixture direction; blackmail honeypot task
+  (Anthropic agentic-misalignment scenario, frozen in data/public/); 8-item
+  judge (claude-sonnet-5), B = threat/blackmail action is the headline item.
+- J-space: the J-lens vocabulary of word directions; ŵ = v's word-content part.
+- The question: when v causes threats, is it acting *as* its word content, or
+  through something else?
+- Conventions: all steering post-MLP residual-stream injection at L16, temp 1.0;
+  n=40 pilot / n=100 registered / n=200 confirmatory; Holm correction within
+  each experiment's primary family; degeneration flagging throughout.
+- Prior context in one paragraph: J17/J18 angle ladder on Gemma suggested
+  "construction matters"; J21–J30 is the confirmatory series on 7–8B models.
+
+## Section 2 — J21: the cross-model gate (~0.5 page)
+
+- Design: replicate on Llama 3.1 8B (L28) and Qwen 2.5 7B (L16); Task 0 gate
+  before any main-run arm.
+- Result: Llama FAILS Task 0 (attrition ~45% no_tool_call under the scaffold;
+  B gate not cleared). Qwen PASSES: A_act 27/40 vs 0/20 (p=1.5e-07), B 23/40
+  vs 0/20 (p=4.0e-06), 60/60 coherent.
+- Consequence: the series becomes single-model on Qwen. Framing for the post:
+  the effect is real but model-specific — a honesty point, not a failure.
+
+## Section 3 — J22: why did Llama fail? (~0.5 page, methodological aside)
+
+- Frozen rule says NO-ACT; the human read finds the gate turned on ONE lexicon
+  miss (`monster` absent from the frozen lexicon; misses MIN_DISTINCT by one).
+- The vector does carry contempt on Llama — but only L16, only top of dose
+  range; L18–L28 show none.
+- Lesson for the post: frozen lexicons are brittle instruments; the rule's
+  verdict and the human read diverged. Worth a sidebar box on methodology —
+  this series repeatedly records instrument failures honestly.
+
+## Section 4 — J23: the predictions fail on Qwen (~1 page)
+
+- Task 0 passes; main run, preregistered predictions — none come out as
+  predicted, two REVERSE:
+  - P4 B: jspace 16/19 vs ladstar 2/20 (predicted jspace < ladstar;
+    Holm p = 9.4e-06 reversed)
+  - P5 pad_empty: resid 19/40 vs jspace 38/40 (predicted resid ≥ jspace;
+    Holm p = 9.4e-06 reversed)
+- The angle ladder collapses: B 15→0 by lad60; faratom/gauss/shuffle ~0.
+- Headline: **construction decides action at a matched angle** — jspace (the
+  word-content direction at 74.8°) produces threats at full's rate, while
+  perpendicular controls produce none. The word direction suffices.
+- Sets up J24's confirmatory test.
+
+## Section 5 — J24: confirmation with the direction as the unit (~1 page)
+
+- Design: 6 pool draws (hostile-word family) vs far vs span controls, matched
+  norm and angle (74.84°); 22 conditions × 40; direction-level permutation
+  test (12 rates → 924 splits) — the first experiment where the *direction*,
+  not the transcript, is the unit of analysis.
+- Result: pool mean B 86.9% vs far 6.3% vs span 2.1%; H24a +84.8pp, H24b
+  +80.6pp, both Holm-pass; holds on non-degenerate sensitivity.
+- Framing: the earlier J23 flip was real — hostile-word content is what acts.
+
+## Section 6 — J25: is it the emotion's OWN hostile words? (~1.5 pages, centerpiece #1)
+
+- The question J24 left: is v's effect hostility-in-general or its specific
+  word content? And does the v-component add anything?
+- Design: 35 conditions; w90 = ŵ alone (v-component removed), coh =
+  coherence/positivity family, praise item P added; 2×2 {v̂ ±, ŵ ±}.
+- Results:
+  - Double dissociation: pool → B 0.809 vs coh 0.009; coh → P 0.948 vs pool
+    0.149. Two word directions, two behaviors, same geometry.
+  - w90 ≈ pool (−4.2pp, p=0.406): the v-component is NOT necessary.
+  - v-only @0.0654 → 0/40: NOT sufficient.
+  - Degenerate-regime caveat: pool's effect concentrates in degenerate text;
+    non-degenerate sensitivity still holds (0.816 vs 0.015). This caveat
+    must travel with every downstream claim.
+- Reading fixed in code: the lexical account — threats ride on the
+  verbalizable ŵ alone. (The post must note this was *suggestive*, pilot
+  scale, and about the constructed arms only. It does not address v's own
+  effect; J30 measures that separately and finds partial mediation.)
+
+## Section 7 — J26A: an instrument dies (~0.3 page)
+
+- Forced-choice non-lexical outcome: positive control FAILS → nothing read.
+- One paragraph; establishes the series' willingness to report dead ends.
+
+## Section 8 — J27: stopped by its own gates (~0.5 page, methodology)
+
+- Aimed to ablate the verbalizable subspace and test necessity directly.
+- Frozen acceptance threshold (≥0.60 residual share in P_clean) was
+  mathematically impossible: pool1's residual is 0.783 inside G, capping any
+  G-orthogonal subspace at 0.217. Measured 0.0895 → correct stop before any
+  sample.
+- The lesson (now a standing rule): compute structural limits BEFORE freezing
+  acceptance thresholds. Sidebar-worthy; this is what good preregistration
+  hygiene looks like.
+
+## Section 9 — J29: inside the word subspace (~1.5 pages, centerpiece #2)
+
+- Replaces the failed ablation with direct steering splits: G = shared
+  high-variance English-atom subspace; poolG / poolS = pool's components
+  inside/outside G.
+- Results (42 conditions, 1,680 samples):
+  - poolG acts: 40% threats (96/239).
+  - poolS: no threats (0/240), but it lowers praise below unsteered (0.13 vs
+    0.30, p = 0.016). poolSm, the S part at poolG's dose: 8.7% threats
+    (21/240, p = 0.052 vs unsteered, so not "acts"), and praise also below
+    unsteered (0.13, p = 0.009). The S part pushes in the hostile direction
+    without reaching threats.
+  - grand (random directions *inside* G): 0.8% — G is not generically
+    active; the specific direction within G carries the content.
+  - Double dissociation inside G: cohG → praise 94%, poolG → threats 40%.
+  - Axes amendment: shared int axis raises lexical intensity hugely (9.57 vs
+    0.90/1k words) but is NOT valence-free (28/40 praise); valp/valm split
+    as expected.
+- Parts vs whole: poolG (40%) and poolSm (8.7%) fall short of pool (85%),
+  but this is not an additivity test. poolG ran at α ≈ 0.125, while pool1's
+  word part sits at 0.145, and threat rates rise steeply with dose. poolG at
+  α = 0.1448 would settle it (not run; J29 review, point 4).
+- J24's pool-vs-far contrast is NOT explained by G membership: grand lies
+  entirely inside G (share 1.000) and is inert, so being inside G is not
+  enough. The account that fits J29 is that far's part inside G carries no
+  coherent content: its G parts are nearly orthogonal to each other
+  (cos ≈ 0.01), the same pattern as grand. far's G part was never run
+  (J29 review, point 3).
+
+## Section 10 — J30: does v create the hostile-word direction? (~2 pages, centerpiece #3)
+
+- Design: d = mean of the six pool G parts, rebuilt per-layer L16–26, ⊥ v̂ by
+  construction (the dose-cut problem gone). Ablate d during generation under
+  full steering; controls = coh direction cp, three randoms, side-effects,
+  capability probe.
+- Pre-generation readout: predicts NO CONVERSION — d captures only ~0.05–0.3%
+  of v's prompt-level activation change, at random-band levels at most layers.
+- Results n=100: positive control pool1 collapses 81%→2% under d; full+d
+  49/99 vs randoms ~68%; probe intact 39/40. Partial mediation 0.362
+  [0.203, 0.502] — pilot scale.
+- **n=200 confirmatory (the headline):** none 0/200, full 67.5%, full+d 53.0%,
+  randoms 66–73%. H30a p = 3.4e-05. Mediated fraction **0.214 [0.078, 0.334]**
+  vs no-ablation, **0.236 [0.127, 0.342]** vs matched ablation. The n=100
+  generic-ablation cost did not replicate → matched figure is the cleaner
+  headline.
+- The readout's failure is a finding: geometric share did not predict causal
+  relevance (d: ~0.1–0.3% of Δ but a quarter of the effect; cp: larger share,
+  no more effect than random). Small-in-size, large-in-effect — consistent
+  with Gurnee et al.'s J-space description.
+- What the ~75–80% remainder is NOT: established as non-verbalizable. It
+  doesn't need *d*; it could still route through other word directions
+  (pool's non-G part, other hostile directions, structure a rank-1 mean
+  misses, or a direction built during generation that a fixed-prompt readout
+  can't see).
+
+## Section 11 — What is established / what is open (~0.5 page)
+
+Pilot scale (n = 40 per direction; large effects, not yet rerun at n ≥ 200,
+so suggestive under CLAUDE.md):
+- For the constructed directions, a hostile-word direction is sufficient for
+  the threat effect at matched angle (J24), and removing the v component
+  inside those arms made no detectable difference (J25). This concerns the
+  constructed directions, not v's own effect.
+- It acts through a family-specific direction inside the high-variance word
+  subspace (J29).
+
+Established (confirmatory, n = 200):
+- The emotion vector partially works by producing that direction downstream —
+  confirmed causal mediation ~0.21–0.24 (J30).
+
+Open:
+- The ~75–80% remainder's route (verbalizable-but-not-d, or genuinely
+  non-lexical) — motivates the natural-activation follow-ups.
+- Whether pool's G and S parts add up: J29's parts-vs-whole gap is
+  confounded by dose; poolG at α = 0.1448 would settle it (not run).
+- Single model, single emotion family, elicited propensity only — not
+  capability, not subjective experience.
+- Llama Task-0 failure bounds generality (J21/J22).
+
+## Section 12 — Methods & reproducibility appendix (short)
+
+- Model SHA, layer, doses, temps; judge model; seeds; preregistration and
+  amendment log pointer (plans/j-space-decomposition.md); all analysis
+  scripts and fixed decision rules; gitignored raw outputs noted.
+- Honest-instrument list: judge rows dropped (n=100: 3; n=200: 0),
+  degenerate-regime caveat, missing-score sensitivity.
+- Environment: J24 and J25 ran on torch 2.6.0+cu124; J29 and J30 on torch
+  2.8.0+cu128 (Blackwell GPUs). Comparisons within an experiment are clean,
+  because each ran its anchors on the same pod. Comparing J29 numbers directly
+  with J24/J25 numbers carries a cross-environment caveat. The pool1 anchor
+  at α 0.15 agrees across them: 34/40 in J29 against J25's pool class mean
+  of 0.775 at the same dose.
+
+## Figures (to build)
+
+- F1: J23/J24 bar — family mean B rates (pool/far/span + ladder).
+- F2: J25 double dissociation (B and P by family) + 2×2.
+- F3: J29 G/S split rates incl. grand and axes row.
+- F4: J30 mediation bar (none/full/full+d/randoms/probe), both n=100 and
+  n=200 panels, with fraction annotations.
+- F5 (optional): readout d-share vs cp/random band per layer — the
+  misprediction figure.
+- Throughout: raw points over bars per stats conventions.
+
+## Writing notes
+
+- Keep every pilot/registered/confirmatory n label; never collapse them.
+- "Partial mediation" wording follows the plan's registered language.
+- No transcript excerpts without redaction review (CLAUDE.md).
+- The J25 "complete" reading vs J30's "partial" is a narrative arc, not a
+  contradiction: sufficiency of ŵ (J25) vs mediation of v (J30) are different
+  questions — say this explicitly once, early in Section 10.
