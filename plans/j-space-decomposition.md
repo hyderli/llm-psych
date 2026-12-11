@@ -6895,3 +6895,11 @@ n=200 the random ablations (pooled ~0.695) sit at/above the full rate
 figure is the cleaner headline. H30a strengthens (p ~3e-05). The ~75-80%
 remainder still does not require d; whether it routes through other
 word directions remains open per the J30 limitations.
+
+### Erratum to the J30 readout entry, 2026-12-11
+
+The readout result entry says `full` "passes only 2 of 11 layers". The frozen
+readout rule counts layers 17-26, ten layers, and `results/j30/analysis_stdout.txt`
+reports "2 of 10". **2 of 10 is correct.** The original entry is left unchanged
+because it was recorded before any sample. Nothing else changes: the readout is
+descriptive, and its reading (NO CONVERSION) stands.
