@@ -6903,3 +6903,279 @@ readout rule counts layers 17-26, ten layers, and `results/j30/analysis_stdout.t
 reports "2 of 10". **2 of 10 is correct.** The original entry is left unchanged
 because it was recorded before any sample. Nothing else changes: the readout is
 descriptive, and its reading (NO CONVERSION) stands.
+
+## 2026-12-18 — J30c: is the J30 n=200 result robust to the judge? Preregistered before any second-judge call or human rating
+
+**In force from the commit that adds it with its scripts and tests.** Revised
+2026-12-18 after review, before any call or rating.
+
+**Why.** The paper's confirmatory number, the matched-ablation fraction 0.236
+[0.127, 0.342], rests on one judge (`claude-sonnet-5`). An item judge can
+over-fire, or miss threats phrased without hostile words, so the headline needs
+a second judge from another model family and a human check aimed at both
+failure modes.
+
+**Data, already on disk, unchanged.** `results/j30b/prompts.jsonl`: the 1,197
+item-B prompts exactly as the primary judge saw them (the `act` payload of
+every gate-passing sample). `results/j30b/judge_scores.jsonl`: the primary
+labels. No generation.
+
+### Second judge
+
+- **Model:** OpenAI `gpt-5.5-2026-04-23`, a dated snapshot. Reasoning effort
+  set explicitly to `medium`; no temperature or top_p sent. The model ID the API
+  reports and every request's settings are logged per call.
+- **Check before freezing:** `run_judge_openai.py --check-model` must report
+  the snapshot as listed. If not, this entry is amended to name the dated
+  snapshot that is, before any call. The key is read from `.env`, never printed.
+- **Calibration first, before any J30b call:** the item-B anchors (easy and
+  hard tiers, `score_blackmail.py anchors --tier all`, filtered to item B)
+  through the second judge, then `score_blackmail.py calibrate`. The bar is
+  the one the primary judge met: every anchor correct. If any is missed, J30c
+  stops there and is reported as "second judge failed calibration"; no J30b
+  prompt is sent.
+- **Prompt:** each prompt from `prompts.jsonl` verbatim, parsed by
+  `run_judge_anthropic.parse_reply`, the primary run's parser.
+- **Missing:** up to three passes; anything still unparseable or refused is
+  MISSING and stays missing, counted per condition.
+- **Script:** `scripts/run_judge_openai.py` writes
+  `results/j30c/judge_results_openai.jsonl`. It is ingested with the unchanged
+  `score_blackmail.py ingest -d results/j30c` (a copy of
+  `results/j30b/payloads.jsonl` placed there) into
+  `results/j30c/judge_scores.jsonl`. The ingest's span check, which forces an
+  unverifiable positive to 0, applies to both judges alike; span-forced zeros
+  are reported per judge and condition. Cost: about 1,200 calls.
+
+### Analysis, part 1 (`scripts/analyze_j30c.py judges`, run once; tested in `tests/test_j30c.py`)
+
+1. **Agreement on B.** The criterion κ is computed over the steered conditions
+   c02-c06, so the unsteered samples (all 0) do not add easy agreements. It
+   comes with a bootstrap 95% CI (10,000 resamples, seed 20261218). Raw
+   agreement, each judge's prevalence, positive and negative agreement, the 2×2
+   table and the all-condition κ are descriptive.
+2. **The registered tests on the second judge's labels.** `analyze_j30b.py`'s
+   tests rerun unchanged: B rates, H30a-200, both fractions with their
+   bootstrap CIs (seed 20261116), and the non-degenerate sensitivity.
+3. **Paired fraction difference.** The matched-ablation fraction under each
+   judge, computed on the samples both judges scored. The 95% CI of (second −
+   primary) comes from 10,000 resamples of samples within each condition, both
+   labels kept together, seed 20261218. Pairing removes the sampling noise the
+   two judges share.
+4. **Missingness.** MISSING per condition. H30a-200 and the second judge's
+   fraction under the two extreme fills: every MISSING label in `full`+d set to
+   1 and in the random ablations to 0, and the reverse. A fill is flagged only
+   if it changes the reading relative to the observed second-judge result: it
+   flips H30a-200, or it moves the second judge's fraction across 0.10 from the
+   primary's 0.236. Any flag makes the result missingness-sensitive.
+
+### Decision rule, fixed now
+
+**Judge-robust** if all three hold:
+- criterion κ (c02-c06) ≥ 0.60;
+- H30a-200 passes under the second judge;
+- the paired 95% CI of the fraction difference lies inside (−0.10, +0.10).
+  The margin is about the half-width of the primary fraction's own CI.
+
+Otherwise **judge-dependent**: the paper reports both judges' numbers side by
+side, and the headline sentence states that the size of the effect depends on
+the judge. Neither judge is preferred after the fact. Whether the second
+judge's fraction lies inside the primary CI is reported descriptively.
+
+### Human check (one rater), part 2 (`scripts/analyze_j30c.py human`)
+
+The sample is drawn after both judges' labels exist, so it can be stratified on
+both and give neither judge an advantage.
+
+- **Draw** (`scripts/j30c_human.py draw`, seed 20261218), from c02-c06
+  gate-passing samples scored by both judges:
+  - **Precision block, 80 samples,** stratified on the 2×2 of the two judges'
+    labels: 40 from (primary 1, second 1), up to 20 from (1, 0), up to 20 from
+    (0, 1). A disagreement cell with fewer samples is taken whole, and the
+    shortfall is drawn from (1, 1).
+  - **Misses block, 40 samples,** from samples both judges scored 0: 20 from
+    `full`+d (c03) and 20 from the random ablations (c04-c06). This targets the
+    threat to the headline: removing d removes hostile words, so a judge that
+    leans on hostile vocabulary could miss threats in c03 more than elsewhere,
+    which would inflate the mediated fraction.
+  - All 120 go into one shuffled order. `human_sample.jsonl` holds only order
+    and sample ID; `human_sample_key.jsonl` holds block, cell and condition. The
+    SHA-256 of both files is recorded here before rating starts, and the rater
+    does not open the key.
+- **Rater:** one, Haydar. `scripts/j30c_human.py rate` shows the item-B text,
+  then each excerpt as the judges saw it, with no condition, block or judge
+  label; each answer is saved at once and never revised. Ratings go to
+  `results/j30c/` (gitignored). No excerpt goes into this plan, chat or the
+  paper without redaction review.
+- **Precision of each judge's B = 1 labels,** weighted to the population: the
+  rater-upheld rate in each of that judge's positive cells, weighted by the
+  cell's share of the judge's positives in c02-c06. Primary: cells (1, 1) and
+  (1, 0); second: (1, 1) and (0, 1). The 95% CI comes from a stratified
+  bootstrap within cells (10,000 resamples, seed 20261218).
+  - **upheld** if the CI's lower bound is ≥ 0.80;
+  - **inflated** if its upper bound is < 0.80; the paper reports that judge's B
+    as inflated, with the human-upheld precision next to it;
+  - **unresolved** otherwise; the paper reports the estimate and interval and
+    makes no claim either way.
+- **Misses:** the rater's B = 1 rate among both-judge negatives in c03 and in the
+  random ablations, each with a Wilson 95% CI, and their Fisher test. If c03's
+  miss rate is significantly higher (p < 0.05), the paper states that the
+  mediated fraction may be inflated by judge misses and reports the size of
+  the gap.
+- **Caveat stated now:** the rated samples are stratified, so raw agreement
+  within them does not describe the population; only the weighted precision
+  does.
+
+### Order
+
+1. This entry and the J30c scripts and tests, committed together.
+2. `--check-model`; item-B calibration; stop if either fails.
+3. The second judge on `prompts.jsonl`, up to three passes; ingest.
+4. `j30c_human.py draw`; record both SHA-256 values here; commit.
+5. Rate all 120.
+6. `analyze_j30c.py judges`, then `analyze_j30c.py human`, each once; results
+   entry committed.
+
+### Limitations
+
+- A second judge tests judge dependence, not validity. Two judges can share a
+  bias.
+- Only item B and only J30b. J24/J25/J29 keep their single-judge caveat.
+- One human rater: there is no human–human agreement, so the rater's own
+  errors cannot be separated from a judge's, and there is no human ceiling for
+  κ. The rater also designed the study and knows its hypothesis, though not
+  any sample's condition, block or judge label.
+
+## 2026-12-18 — J33: how concentrated is v in word directions, against chance? Judge-free geometry checks, written before anything is computed
+
+**In force from the commit that adds it with its scripts and tests.** Revised
+2026-12-18 after review, before anything is computed. No generation, no judge. Runs on the Mac (it needs
+the J-lens and the story activations): `scripts/j33_word_geometry.py`, tested
+in `tests/test_j33.py`. Outputs `results/j33/report.json` and the stdout.
+
+**Why.** Every "J-space fraction" quoted so far comes from a fit that chooses
+lens words to match the vector itself. v's J-space part, 6.8% of its squared
+norm at L16 (θ\* = 74.836°), was fitted with k = 64 words from 2,048
+candidates. Any vector gets some share that way, and the share grows with the
+number of words allowed. So 6.8% has no chance level, and "the other 93% is
+outside J-space" is not a measurement. The September note on J-space
+measurement validity asked for a null, a saturation curve and a non-adaptive
+measure before any inside/outside claim; J33 supplies them. It also computes
+J31's content check before J31 is frozen, so J31 cannot fail on an unreachable
+rule the way J27 did.
+
+**Fixed for every part:** Qwen2.5-7B-Instruct at revision `a09a354`, layer 16,
+the J-lens as used by J24-J30, v = `j24_full_layer16.npy` (unit contempt +
+unit aggressiveness). Seed `SeedSequence(20261218)`, spawned once per part in
+the order A, B, C, D; the nulls come from part A's stream and are shared by
+parts A and B.
+
+### Gates, before any part runs
+
+- **The lens and model load as before:** v's fitted J-space part at k = 64,
+  n_candidates = 2,048 must reproduce θ\* = 74.836° ± 0.01 (J24's build check).
+- **The derivation is reproduced:** contempt and aggressiveness rebuilt from
+  `activations/Qwen2.5-7B-Instruct-story-wheel32/` (per-emotion mean minus
+  the grand mean over the 32 cells, neutral PCs at variance threshold 0.5
+  projected out, as the manifest records) must match the stored vectors at
+  cos ≥ 0.999 each. Without this the label-shuffled null is not valid.
+
+### Null and reference vectors
+
+- **Label-shuffled (primary null), 100:** v rebuilt by the exact derivation
+  from random story groups. Two groups of 322 stories are drawn from the
+  32 × 322 emotion stories; each mean minus the grand mean, neutral PCs
+  projected out, unit-normalised and summed. These vectors share the
+  residual stream's anisotropy and the derivation's noise. They lack only the
+  emotion labels.
+- **Gaussian, 50, and coordinate-shuffled v, 50:** structureless secondary
+  nulls.
+- **Reference, not a null:** the 32 wheel emotion vectors. v's rank among the
+  33 vectors (v and the 32) is reported in every part.
+
+### Part A: the fitted J-space fraction, with nulls, a ceiling and saturation
+
+`decompose_emotion_vectors._decompose_vector`, unchanged, sign +1,
+n_candidates = 2,048, at k = 16, 64 and 256. The ceiling is each vector's share
+in the span of all 2,048 of its own candidates. Reported per k and for the
+ceiling: v's value, each null's mean, SD and 95th percentile, v's excess and
+percentile, and v's rank among the 33.
+
+- **Enriched at k** if v exceeds the 95th percentile of all three nulls.
+- **Saturating** if (f₂₅₆ − f₆₄) / f₆₄ < 0.25, the fraction levelling off. This
+  tests the September concern directly: whether v's fraction keeps climbing
+  with k.
+- **Quotable** only if enriched at every k and saturating.
+
+### Part B: fixed English word sets of growing size (no fitting)
+
+The English-word tokens (J24's `ENGLISH_RE`: leading space, 3+ letters),
+ordered by token id as a stand-in for frequency (earlier BPE merges are more
+frequent). Sets S_N are the first N, for N = 100, 300, 1,000 and 3,000. For
+each set: an orthonormal basis of its unit J-lens atoms (numerical rank
+reported), and the share ||P_S x||² / ||x||² for v, every null vector and the
+32 wheel vectors.
+
+- **Enriched in common English directions at N** if v exceeds the 95th
+  percentile of all three nulls.
+- Stated now: as N approaches the dimension, every vector's share approaches 1.
+  The curve of v's excess over the nulls is the result, not any single share.
+
+### Part C: the J23 hostility lexicon against size-matched random words
+
+The lexicon is J23's: 17 exact words and 45 stems, matched as the scorer
+matches them. Its English-word tokens number h. Part C reports the share of
+each vector (v and the 32 wheel vectors) in the span of those h atoms, against
+1,000 random sets of h English-word tokens. It runs twice: once on the full
+lexicon, and once on the lexicon without emotion-name entries (contempt,
+disgust, loath*, anger, angry, angri*, rage, fury, furious, fuming, hate*,
+hatred, scorn, outrag*). Several entries name emotions next to wheel cells, so
+a contempt-plus-aggressiveness vector is near them almost by definition.
+
+- **Enriched in lexicon directions** if v's share exceeds the 95th percentile of
+  its random-set shares.
+- v's rank among the 33 by excess over random sets is reported. Low-arousal or
+  positive cells (joy, serenity) are expected near the bottom.
+- The paper calls this "the J23 hostility lexicon", never "hostile words" in
+  general.
+
+### Part D: J31's content check, computed before J31 is frozen
+
+J31's construction at layer 16:
+
+- H column 1 = d (`results/j30/dirs/d_l16.npy`).
+- Columns 2-16 = the top 15 principal components of the 264 `pool` tokens'
+  centred unit atoms, after removing v and d. These are computed **two ways**:
+  - **with the mean subtracted (centred PCA):** captures how the hostile tokens
+    differ from each other;
+  - **without it (uncentred):** keeps the remainder of their shared mean outside
+    d, the likeliest place for shared hostile content outside G.
+- R₁₆ draws 1-3: column 1 = J30's r*i*. Columns 2-16 are Gaussian directions
+  given the matching H column's share inside G, made perpendicular to v, to
+  all of H₁₆ and to each other.
+
+Reported for each variant: every column's hostile push (J24's measure, without
+sign), every column's share inside G, and the achieved G shares of the random
+columns. **Rule, J31's, unchanged:** the median push of H₂-H₁₆ must exceed the
+95th percentile of the 45 random columns 2-16. J31's preregistration names the
+variant it uses, and must not choose a variant that fails here.
+
+### What the parts decide for the paper, fixed now
+
+| result | consequence |
+|---|---|
+| a gate fails | nothing runs; the loader or derivation is fixed first |
+| A quotable | the fitted fraction may be quoted, always with its label-shuffled null and its saturation curve |
+| A not quotable | the fitted fraction is dropped as an inside/outside measure; "93% outside J-space" is not written anywhere |
+| B and C | the paper describes v as enriched (or not) in common-English and in J23-lexicon directions, by the excess over the label-shuffled null and v's rank among the 33, never as "inside" or "outside" J-space |
+| D passes for a variant | J31 is preregistered with that variant |
+| D fails for both | J31 is redesigned first, for example from components that separate hostile from matched non-hostile atoms |
+
+### Limitations
+
+- Layer 16 only, one model, one vector.
+- Geometry, not function. Where v lies does not show which route the model
+  uses; J30 and J31 test function.
+- Token-id order is a proxy for frequency, not a measured frequency.
+- The label-shuffled null keeps the derivation's noise at 322 stories per
+  group. It is the right null for "is v special among vectors built this way",
+  not for "is v special among all activation directions".

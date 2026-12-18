@@ -9,8 +9,12 @@ Scope, decided 2026-12-11:
 - **Methods:** J1–J20 (Gemma 2 9B development work) condensed into one section,
   "Measuring the behaviour", together with the measurement problems found
   across the whole series.
-- **Not in v1:** J31 (rank-16 subspace ablation). The paper states the
-  remainder's route as open; J31 goes into v2 or the workshop version.
+- **In v1 only if committed by 2027-01-02:** J31 (rank-16 subspace ablation)
+  and J32 (sufficiency at n = 200, coherent dose), both run by Haydar. Without
+  them, the paper states the remainder's route as open (J31) and keeps J24/J25
+  as pilot motivation with the degeneration caveat (J32's fallback).
+- **Pending before the headline is final:** J30c (second judge, one-rater
+  human check) and J33 (word-direction geometry against chance).
 
 ## Main claim (one sentence)
 
@@ -25,10 +29,10 @@ against behaviour) was preregistered and never run.
 
 ## Working titles
 
-- "Mostly not words: how much of an emotion vector's effect runs through its
-  verbalizable content"
-- "A quarter through words: decomposing an emotion vector's threat behaviour
-  with the J-lens"
+- "About a quarter through one word direction: decomposing an emotion
+  vector's threat behaviour with the J-lens"
+- (Dropped: "Mostly not words". The remainder does not need d; it is not shown
+  to avoid word directions.)
 
 ## Wording rules for every author
 
@@ -45,6 +49,17 @@ against behaviour) was preregistered and never run.
   measurement of v's own effect.
 - **Elicited propensity** under steering, not capability.
 - **No transcript excerpts** without redaction review.
+- **No inside/outside J-space claims.** d is "one hostile-word direction".
+  Write the J30 result as "about a quarter (95% CI 13–34%) of the effect depends
+  on one hostile-word direction", which is a lower bound on the word route, not
+  "at least a quarter". Never write that the remainder is "outside J-space" or
+  "non-verbalizable". Describe v's relation to word directions only as an
+  excess over chance from J33's label-shuffled null, and drop the fitted
+  J-space fraction (6.8%) unless J33 finds it quotable (enriched at every k and
+  saturating). Lexicon results are about "the J23 hostility lexicon", not
+  hostile words in general.
+- **"Words are enough" is scoped** to directions built from words (J24/J25,
+  J32). It is never a statement about how v works.
 
 ## Structure (target ~10 pages + appendix)
 
