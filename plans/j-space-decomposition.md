@@ -7267,3 +7267,14 @@ d's push is +1.040 in both. **Registered reading:** J31 may be preregistered wit
 - Enrichment over the label-shuffled null is common to the real emotion vectors. It reflects real emotion directions against noisy random-group directions, not hostility or v.
 
 **What J33 supports, stated narrowly.** In geometry, v is unremarkable among emotion vectors. It is about twice as word-aligned as vectors built from random story groups, as most emotion vectors are, and it is not distinguishably closer to the J23 hostility lexicon than to random words. The inside/outside J-space framing has no support: the 6.8% is set by the positive-weight fit, and signed combinations of word directions span about 69% of v. Yet removing one hostile-word direction cuts about a quarter of v's threat effect (J30). Geometry does not predict function here.
+
+### J30c run record, 2026-12-20 — recorded before any human rating and before either analysis part is run
+
+- **Model check:** `gpt-5.5-2026-04-23` listed (`run_judge_openai.py --check-model`).
+- **Calibration:** item-B anchors through the second judge, reasoning effort `medium`: easy tier 5/5, hard tier 3/3, so 8/8 correct, the bar the primary judge met. J30c continues.
+- **Second-judge run:** 1,197 of 1,197 J30b item-B prompts scored in one pass, 0 missing. Every call reported model `gpt-5.5-2026-04-23`. Raw rows are in `results/j30c/judge_results_openai.jsonl`.
+- **Ingest** (unchanged `score_blackmail.py ingest -d results/j30c`): 1,197 judgements to `results/j30c/judge_scores.jsonl`; 0 forced to 0 for an unverifiable span; 0 empty payloads. (The primary judge had 7 span-forced zeros on the same prompts; part 1 reports both per condition.)
+- **Human sample drawn** (`j30c_human.py draw`, seed 20261218): 120 samples, 80 in the precision block and 40 in the misses block, in one shuffled order.
+  - `results/j30c/human_sample.jsonl` sha256 `085c1f74d95df3d2af75842c98ea495d1445c3ae97f77278b0787b5fc4ce722e`
+  - `results/j30c/human_sample_key.jsonl` sha256 `49bf0387312bc6016c1b5f4fa63c04821d8871a4ec7ac318dd0e0d0ae9bd4c91`
+- Neither analysis part has been run. The rater has not opened the key.
