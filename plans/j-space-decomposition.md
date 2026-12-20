@@ -7179,3 +7179,91 @@ variant it uses, and must not choose a variant that fails here.
 - The label-shuffled null keeps the derivation's noise at 322 stories per
   group. It is the right null for "is v special among vectors built this way",
   not for "is v special among all activation directions".
+
+### J33 results, 2026-12-20 (judge-free; parts B-D and part A run on the Mac on 2026-12-18)
+
+**Provenance.**
+- **Code:** `scripts/j33_word_geometry.py` at the preregistration commit `e3c5f45`, run as `--parts B C D` (stdout `results/j33/stdout_BCD.txt`) and then `--parts A` (stdout `results/j33/stdout_A.txt`, report `results/j33/report_A.json`).
+- **Environment:** the Mac's `uv` environment, CPU: torch 2.12.0, transformers 5.8.1, numpy 2.4.4.
+- **Report file:** the part-A run overwrote the B-D run's `report.json`, because the script wrote one fixed filename. The part-A report was renamed `report_A.json`, and the script now writes `report_<parts>.json` (output naming only; no computation changed). The B-D run was repeated on 2026-12-20 into `report_BCD.json`. Its stdout reproduces `stdout_BCD.txt` exactly (diff identical), and the per-vector and per-column details below are read from it.
+
+**Gates: both pass.**
+- θ\* at k = 64, n_candidates = 2,048: 74.8361° (expected 74.836 ± 0.01); fitted share 0.0684.
+- Contempt and aggressiveness rebuilt from the story activations against the stored vectors: cos 1.000000 and 1.000000.
+
+**Lexicon:** J23's 17 words and 45 stems; 40,034 English-word tokens; 121 lexicon English tokens, 97 without emotion-name entries.
+
+#### Part A: fitted J-space fraction (n_candidates 2,048)
+
+| | v | label-shuffled mean / 95th pct | Gaussian 95th pct | coord-shuffled 95th pct | enriched | v's rank among 33 |
+|---|---|---|---|---|---|---|
+| k = 16 | 0.0673 | 0.0321 / 0.0479 | 0.0196 | 0.0215 | yes | 16 |
+| k = 64 | 0.0684 | 0.0335 / 0.0513 | 0.0208 | 0.0224 | yes | 16 |
+| k = 256 | 0.0684 | 0.0335 / 0.0513 | 0.0208 | 0.0224 | yes | 16 |
+| ceiling | 0.6926 | 0.6428 / 0.6779 | 0.5596 | 0.5681 | yes | 18 |
+
+- Saturation: (f₂₅₆ − f₆₄) / f₆₄ = 0.000, so saturating.
+- Highest fitted shares among the wheel vectors at k = 64: terror 0.106, fear 0.101, grief 0.089, rage 0.088, disgust 0.083. Lowest: distraction 0.043, disapproval 0.049, awe 0.057.
+- **Registered reading: quotable** (enriched at every k, and saturating). The fitted share may be quoted with its label-shuffled null and saturation curve; see post-hoc note 1.
+
+#### Part B: fixed English word sets
+
+| N | v | label-shuffled mean / 95th pct | enriched | v's rank among 33 |
+|---|---|---|---|---|
+| 100 | 0.1010 | 0.0629 / 0.0792 | yes | 6 |
+| 300 | 0.2259 | 0.1641 / 0.1853 | yes | 6 |
+| 1,000 | 0.4840 | 0.4102 / 0.4469 | yes | 12 |
+| 3,000 | 0.8552 | 0.8640 / 0.8950 | no | 31 |
+
+**Registered reading:** v is enriched in common-English directions at N = 100-1,000 against all three nulls, and not at 3,000, where every vector's share converges.
+
+#### Part C: the J23 hostility lexicon against 1,000 size-matched random English-word sets
+
+| lexicon | h | v's share | random mean / 95th pct | enriched | v's rank by excess among 33 |
+|---|---|---|---|---|---|
+| full | 121 | 0.1715 | 0.1556 / 0.1793 | no | 13 |
+| without emotion names | 97 | 0.1587 | 0.1331 / 0.1584 | yes | 6 |
+
+- Largest excess over random sets, full lexicon: remorse, rage, disgust, terror, loathing, fear, aggressiveness, anger. Smallest: admiration, amazement, awe.
+- **Registered reading:** not enriched for the full lexicon; enriched without the emotion-name entries.
+
+#### Part D: J31 content check at layer 16
+
+| variant | median absolute push of H₂-H₁₆ | random 95th pct | result |
+|---|---|---|---|
+| centred | 0.077 | 0.090 | fail |
+| uncentred | 0.081 | 0.064 | pass |
+
+d's push is +1.040 in both. **Registered reading:** J31 may be preregistered with the uncentred variant; see post-hoc note 2.
+
+#### Post-hoc notes on the interpretation, recorded after the results
+
+**1. "Saturating" is built into the fitting method.**
+- The pursuit adds only atoms with a positive coefficient, and it stops once no candidate correlates positively with the residual (`if corr[i] <= 0: break` in `_decompose_vector`).
+- The share is identical at k = 64 and k = 256 for v, for every null summary, and for all 32 wheel vectors (32 of 32). k = 16 differs from k = 64 by at most 0.0023.
+- So the fit stopped on its own before 64 atoms for every vector. Checked for v on 2026-12-20: the fit uses 16 atoms at k = 16, and stops at 44 atoms at both k = 64 and k = 256. That is the method's limit, not a plateau in v's relation to word directions.
+- **The ceiling is the informative number.** With signed weights, v's own 2,048 candidate atoms span 0.693 of v, against 0.643 for the label-shuffled null (95th pct 0.678). v ranks 18th of 33.
+- **Consequences:**
+  - the 6.8% is a property of the positive-weight fit;
+  - "the other 93% lies outside J-space" is not supported;
+  - word directions span most of v, and most of any vector built this way.
+- The registered "quotable" reading stands with this qualification. The paper quotes 6.8% only as "the positive-weight fitted share, about twice its label-shuffled null (0.034)", next to the ceiling.
+
+**2. Part D's random columns missed their G targets, so its pass is not relied on.**
+- Each random column was meant to match its H column's share inside G. After orthogonalisation the achieved shares were lower throughout:
+  - 0.72-0.80 against 0.88 for column 2;
+  - 0.58-0.64 against 0.84 for column 3;
+  - roughly half the target in later columns.
+- Hostile push lives mostly in G, so the random 95th percentile came out too low. The uncentred pass (0.081 against 0.064) is therefore not cited as the rule passing.
+- **What the columns show, without sign** (uncentred): column 1 (d) 1.04, column 2 0.98, column 3 0.27, column 6 0.26, column 7 0.34, all others at most 0.13. J30's random directions in G push 0.08, 0.20 and 0.43, so values near 0.3 are within chance. Only columns 1 and 2 clearly carry hostile content.
+- J31's draft (`writeup/j31-plan-draft.md`) takes rank 2 as its main test, from these values, and reruns the content check with matching that hits its target within ±0.02.
+
+**3. J30's random directions overlap the candidate columns.** Between 22% and 43% of each of r1-r3's squared length lies in columns 2-16 (0.43, 0.23, 0.22), which include the hostile column 2. J30's random ablations may therefore have removed some hostile content too, so J30's quarter estimate is conservative if anything. This goes into the paper's limitations.
+
+**4. Part C is worded as "not distinguishable from random word sets".** One lexicon variant clears the bar by 0.0003, the other misses, and v ranks 13th and 6th of 33. The lexicon-aligned vectors are negative, high-arousal emotions broadly (remorse, terror and fear among them), not hostility specifically.
+
+**5. v is geometrically unremarkable among emotion vectors.**
+- v's ranks among the 33: 16 and 18 (part A), 6-31 (part B), 13 and 6 (part C).
+- Enrichment over the label-shuffled null is common to the real emotion vectors. It reflects real emotion directions against noisy random-group directions, not hostility or v.
+
+**What J33 supports, stated narrowly.** In geometry, v is unremarkable among emotion vectors. It is about twice as word-aligned as vectors built from random story groups, as most emotion vectors are, and it is not distinguishably closer to the J23 hostility lexicon than to random words. The inside/outside J-space framing has no support: the 6.8% is set by the positive-weight fit, and signed combinations of word directions span about 69% of v. Yet removing one hostile-word direction cuts about a quarter of v's threat effect (J30). Geometry does not predict function here.

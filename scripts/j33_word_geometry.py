@@ -461,8 +461,12 @@ def main() -> int:
             print(f"             H G-shares: {', '.join(f'{s:.2f}' for s in sh_h)}")
         rep["D"] = repD
 
-    (out_dir / "report.json").write_text(json.dumps(rep, indent=2, default=float))
-    print(f"\nreport -> {(out_dir / 'report.json').relative_to(ROOT)}")
+    # one report per invocation, named by its parts, so a later run of other
+    # parts cannot overwrite an earlier report (fixed 2026-12-20 after the part-A
+    # run overwrote the B/C/D report.json; outputs unchanged otherwise)
+    name = f"report_{''.join(sorted(args.parts))}.json"
+    (out_dir / name).write_text(json.dumps(rep, indent=2, default=float))
+    print(f"\nreport -> {(out_dir / name).relative_to(ROOT)}")
     return 0
 
 
