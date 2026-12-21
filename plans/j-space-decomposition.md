@@ -7424,3 +7424,18 @@ Sample-level tests over gate-passing samples, B as the outcome. **Primary, Holm 
 - **Fallback, fixed now:** if no per-column match exists (the Schur–Horn partial-sum test on the sorted shares), every Q16 target is scaled by the largest workable f ≤ 1, in steps of 0.005. f and the feasibility flag are recorded per layer. At any layer with f < 1, Q16 sits less inside G than H16, and the rank-16 comparison, already descriptive, is reported with that caveat.
 - **Unchanged:** the pairs Q2a-c keep the original sampler, and the per-layer seeds are unchanged, so the pair draws reproduce. Acceptance is unchanged: Q16 must match its targets, scaled by f, within ±0.02.
 - **Tests:** in `tests/test_j31.py`. A crowded-G case where the old sampler fails and the new one is exact; the scale-down path; the Schur–Horn test.
+
+**J31 build record, 2026-12-21, before any readout or sample.** The build was run on the Mac after commit `325a896`, which includes the build fix above. All acceptance checks passed. 55 subspace files went to `results/j31/spaces`; the report is `results/j31/build_report.json` and the output `results/j31/build_stdout.txt`. The stopped first run's output is kept as `build_stdout_run1_failed.txt`.
+
+- **Pairs reproduce the first run.** The L16-L21 pair shares are identical to the stopped run's.
+- **G matching:** every Q2 and Q16 column lies within ±0.02 of its target; the largest gap is 0.0198. Q16 scale is 1.000 at every layer, and the Schur–Horn test passes everywhere, so no fallback was used.
+- **G shares of H** (column 1 = d / column 2; sum over all 16 columns):
+
+| layer | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| d | 0.96 | 0.96 | 0.95 | 0.96 | 0.96 | 0.97 | 0.97 | 0.98 | 0.99 | 0.99 | 0.99 |
+| column 2 | 0.88 | 0.93 | 0.80 | 0.57 | 0.48 | 0.33 | 0.26 | 0.20 | 0.15 | 0.14 | 0.75 |
+| sum of 16 | 8.75 | 9.48 | 8.34 | 5.96 | 5.31 | 4.61 | 4.23 | 3.77 | 3.61 | 3.55 | 3.94 |
+
+- **Content check at L16: PASS.** Column 2's absolute hostile push is 0.985, against a 95th percentile of 0.360 (median 0.113) for 200 random columns. The random columns' G shares were 0.870-0.889, against a target of 0.880. For reference, d's push is 1.040.
+- **Descriptive note:** column 2 sits mostly inside G at L16-L18. From L19 to L25 its share falls to 0.14, then it returns to 0.75 at L26. Each pair column is matched layer by layer, so this does not bias the test. Read nothing into it yet.
