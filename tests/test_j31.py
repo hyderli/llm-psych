@@ -114,6 +114,45 @@ def test_matched_draw_orthonormal_and_checked():
     assert torch.allclose(m @ m.T, torch.eye(2), atol=1e-5)
 
 
+def _crowded(dim=96, m=32, k=17, seed=3):
+    """G is 32-dim; 17 'against' columns mostly inside G, as v_hat and H are."""
+    g = torch.eye(dim)[:, :m]
+    rng = np.random.default_rng(seed)
+    against = []
+    for i in range(k):
+        x = torch.zeros(dim)
+        x[:m] = torch.from_numpy(rng.standard_normal(m)).float()
+        x[m:] = 0.2 * torch.from_numpy(rng.standard_normal(dim - m)).float()
+        against.append(b.unit(b.perp(x, against)))
+    return g, against
+
+
+def test_q16_exact_hits_high_targets_in_a_crowded_g():
+    g, against = _crowded()
+    targets = [0.97, 0.9, 0.95, 0.6, 0.97, 0.8, 0.5, 0.97]
+    cols, shares, f, feas = b.q16_draw(targets, g, against, np.random.default_rng(7))
+    assert f == 1.0 and feas
+    assert max(abs(s - t) for s, t in zip(shares, targets)) < 1e-4
+    b.check_draw(cols, targets, shares, against[0], against[1:])
+    m = torch.stack(cols)
+    assert torch.allclose(m @ m.T, torch.eye(len(cols)), atol=1e-5)
+
+
+def test_q16_scales_down_when_infeasible_and_says_so():
+    g, against = _crowded(k=24)          # only ~8 dims of G room remain
+    targets = [0.97] * 12
+    cols, shares, f, feas = b.q16_draw(targets, g, against, np.random.default_rng(8))
+    assert not feas and f < 1.0
+    assert max(abs(s - f * 0.97) for s in shares) < 1e-4
+    b.check_draw(cols, [f * t for t in targets], shares, against[0], against[1:])
+
+
+def test_schur_horn():
+    lam = torch.tensor([1.0, 0.9, 0.2])
+    assert b.schur_horn_ok([0.95, 0.9], lam)
+    assert not b.schur_horn_ok([0.95, 0.95, 0.95], lam)
+
+
 # ---------------------------------------------------------------- readout helpers
 r = _load("r31", "scripts/j31_readout.py")
 

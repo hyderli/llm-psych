@@ -7416,3 +7416,11 @@ Sample-level tests over gate-passing samples, B as the outcome. **Primary, Holm 
 - The judge's absolute threat rates are inflated against a human rater (J30c). The fractions are ratios, which J30c found judge-robust, but J31 uses one judge.
 - J30's r1-r3 lie 22-43% inside H₂-H₁₆. That is kept deliberately for the rank-1 link, and it makes the rank-1 fraction conservative if anything.
 - One model, one vector, one layer band.
+
+**J31 build fix, 2026-12-21, before any readout or sample.** The first build run stopped at L22 while drawing Q16: no column could reach a G share of 0.971 within ±0.02 in 50 tries. Nothing was written; the content check had not run. L16-L21 had printed their H and pair shares, which are not outcome data.
+
+- **Cause:** a sampling problem, not a wrong target. Q16's columns must also avoid v̂, H's 16 columns and the earlier Q16 columns. Those use up most of G's 32 dimensions. The sampler draws its G part uniformly from all of G, and after orthogonalising, such a draw rarely keeps a high share.
+- **Fix, Q16 only:** an exact construction (`q16_draw`). Inside the space left after removing those columns, take G's directions with their shares (the eigenvalues of the compressed projector). For a target t, mix a random vector from the directions whose share is at least t with a random vector carrying no G. The mix hits t exactly. Columns are drawn largest target first; their output order is H's.
+- **Fallback, fixed now:** if no per-column match exists (the Schur–Horn partial-sum test on the sorted shares), every Q16 target is scaled by the largest workable f ≤ 1, in steps of 0.005. f and the feasibility flag are recorded per layer. At any layer with f < 1, Q16 sits less inside G than H16, and the rank-16 comparison, already descriptive, is reported with that caveat.
+- **Unchanged:** the pairs Q2a-c keep the original sampler, and the per-layer seeds are unchanged, so the pair draws reproduce. Acceptance is unchanged: Q16 must match its targets, scaled by f, within ±0.02.
+- **Tests:** in `tests/test_j31.py`. A crowded-G case where the old sampler fails and the new one is exact; the scale-down path; the Schur–Horn test.

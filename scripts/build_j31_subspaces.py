@@ -13,7 +13,10 @@ At each layer L in 16..26:
       after orthogonalisation; perpendicular to v_hat, to all of H_L and to
       each other.
   Q16_L (d, 16): one fresh random draw, column i matched to H column i's share
-      within +-0.02; perpendicular to v_hat, to H_L and to each other.
+      within +-0.02; perpendicular to v_hat, to H_L and to each other. Drawn by
+      the exact construction (q16_draw; build fix 2026-12-21). If no per-column
+      match exists, all targets are scaled by the largest workable f <= 1,
+      recorded in the report.
 The rank-1 controls are J30's r1-r3 (results/j30/dirs), unchanged.
 
 Content check (layer 16): H column 2's absolute hostile push (J24's measure)
@@ -108,6 +111,97 @@ def matched_draw(targets: list[float], g_basis: torch.Tensor, against: list[torc
     return cols, shares
 
 
+# ---- Q16: exact construction (build fix 2026-12-21, before any readout or sample) --
+# The sampler above draws its G part uniformly from all of G. With 33+ columns
+# already taken out (v_hat, H's 16, earlier Q16 columns), most of G's room is used,
+# and a uniform G draw rarely keeps a high share after orthogonalising: the first
+# build stopped at L22 on a 0.971 target. Q16 therefore uses an exact
+# construction. Inside S = (v_hat, H, earlier columns)-perp, the directions
+# U e_i of G's projection have G shares lambda_i (eigenvalues of the compressed
+# projector) and do not interact; any vector of S outside span(U) has share 0.
+# A column with target t mixes a random unit vector y from the span of the
+# directions with lambda_i >= t and a random unit vector z of S outside span(U):
+# x = sqrt(t/s_y) y + sqrt(1 - t/s_y) z has share exactly t.
+# Columns are drawn in descending target order (largest first); their output
+# order is H's. A per-column match is possible only if the sorted targets'
+# partial sums stay under the sorted lambda's (Schur-Horn); if not, every target
+# is scaled by the largest factor f <= 1 (steps of 0.005) for which a draw
+# succeeds, and f is recorded. Pairs keep the sampler above.
+
+def _orth(vecs: list[torch.Tensor]) -> torch.Tensor:
+    q, r = torch.linalg.qr(torch.stack(vecs, 1).double())
+    keep = torch.abs(torch.diagonal(r)) > 1e-9
+    return q[:, keep]
+
+
+def g_spectrum(g_basis: torch.Tensor, against: list[torch.Tensor]
+               ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """(A, dirs, lam): orthonormal basis of `against`; the directions of S = A-perp
+    that carry G (d, r), sorted by their G share lam (descending)."""
+    a = _orth(against)
+    g = g_basis.double()
+    rest = g - a @ (a.T @ g)
+    u, sv, _ = torch.linalg.svd(rest, full_matrices=False)
+    u = u[:, sv > 1e-6]
+    c = u.T @ g
+    lam, e = torch.linalg.eigh(c @ c.T)
+    order = torch.argsort(lam, descending=True)
+    return a, u @ e[:, order], lam[order].clamp(0, 1)
+
+
+def schur_horn_ok(targets: list[float], lam: torch.Tensor) -> bool:
+    t = np.sort(np.asarray(targets, dtype=float))[::-1]
+    lv = np.zeros(max(len(t), lam.numel()))
+    lv[: lam.numel()] = lam.numpy()
+    return bool(np.all(np.cumsum(t) <= np.cumsum(lv[: len(t)]) + 1e-9))
+
+
+def exact_column(target: float, g_basis: torch.Tensor, against: list[torch.Tensor],
+                 rng: np.random.Generator) -> torch.Tensor | None:
+    a, dirs, lam = g_spectrum(g_basis, against)
+    elig = lam >= target + 1e-6
+    if not bool(elig.any()):
+        return None
+    dn = dirs.shape[0]
+    y = dirs[:, elig] @ torch.from_numpy(rng.standard_normal(int(elig.sum())))
+    y = y / y.norm()
+    z = torch.from_numpy(rng.standard_normal(dn))
+    z = z - a @ (a.T @ z)
+    z = z - dirs @ (dirs.T @ z)
+    z = z / z.norm()
+    s_y = float((g_basis.double().T @ y).pow(2).sum())
+    w = target / s_y
+    x = (w ** 0.5) * y + ((1 - w) ** 0.5) * z
+    x = x - a @ (a.T @ x)
+    return (x / x.norm()).float()
+
+
+def q16_draw(targets: list[float], g_basis: torch.Tensor, against: list[torch.Tensor],
+             rng: np.random.Generator, max_tries: int = MAX_TRIES
+             ) -> tuple[list[torch.Tensor], list[float], float, bool]:
+    """(cols in target order, achieved shares, scale f, Schur-Horn feasible at f=1)."""
+    _, _, lam0 = g_spectrum(g_basis, against)
+    feasible = schur_horn_ok(targets, lam0)
+    order = sorted(range(len(targets)), key=lambda i: -targets[i])
+    f = 1.0
+    while f > 0:
+        tt = [f * t for t in targets]
+        for _ in range(max_tries):
+            cols: dict[int, torch.Tensor] = {}
+            for i in order:
+                c = exact_column(tt[i], g_basis, [*against, *cols.values()], rng)
+                if c is None:
+                    break
+                cols[i] = c
+            if len(cols) == len(targets):
+                out = [cols[i] for i in range(len(targets))]
+                return out, [g_share(c, g_basis) for c in out], f, feasible
+            if not schur_horn_ok(tt, lam0):
+                break
+        f = round(f - 0.005, 3)
+    raise ValueError("Q16: no draw at any scale")
+
+
 def check_draw(cols: list[torch.Tensor], targets: list[float], shares: list[float],
                vhat: torch.Tensor, H: list[torch.Tensor]) -> None:
     m = torch.stack(cols)
@@ -189,17 +283,19 @@ def main() -> int:
             check_draw(cols, sh[:2], got, vhat, H)
             out[(name, lyr)] = torch.stack(cols, 1).numpy()
             lrep["pairs"][name] = got
-        cols, got = matched_draw(sh, gb, [vhat, *H], rng)
-        check_draw(cols, sh, got, vhat, H)
+        cols, got, f, feas = q16_draw(sh, gb, [vhat, *H], rng)
+        check_draw(cols, [f * t for t in sh], got, vhat, H)
         out[("Q16", lyr)] = torch.stack(cols, 1).numpy()
         lrep["Q16_g_share"] = got
+        lrep["Q16_scale"] = f
+        lrep["Q16_schur_horn_feasible"] = feas
         out[("H", lyr)] = Hm.T.numpy()
         if lyr == jc.LAYER:
             H16 = (H, gb, d, jf)
         rep["layers"][lyr] = lrep
         print(f"l{lyr}: H G-shares {sh[0]:.2f} {sh[1]:.2f}; pairs "
-              + "; ".join(f"{n} {v[0]:.2f}/{v[1]:.2f}" for n, v in lrep["pairs"].items()),
-              flush=True)
+              + "; ".join(f"{n} {v[0]:.2f}/{v[1]:.2f}" for n, v in lrep["pairs"].items())
+              + f"; Q16 scale {f:.3f} (sum of H shares {sum(sh):.2f})", flush=True)
 
     # ---- content check at layer 16 --------------------------------------------
     print("decoding the vocabulary for the hostility mask ...", flush=True)
