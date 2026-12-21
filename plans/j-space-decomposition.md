@@ -7323,3 +7323,96 @@ d's push is +1.040 in both. **Registered reading:** J31 may be preregistered wit
 - The headline, the mediated fraction of about 0.22-0.24, is judge-robust under the registered rule. It rests on a judge-scored outcome whose absolute level a human rater rated lower.
 
 **What J30c supports, stated narrowly.** The share of v's threat effect that depends on d (about a quarter) does not depend on which AI judge scores the transcripts. The absolute threat rates are inflated relative to one human rater, by roughly a factor of 1.7-2. Judge misses are rare and no more common where d is removed.
+
+## 2026-12-21 — J31: does a second hostile-word direction carry more of v's threat effect? Preregistered before any J31 build, readout or sample
+
+**In force from the commit that adds it with `scripts/build_j31_subspaces.py`, `scripts/j31_readout.py`, `scripts/run_j31.py`, `scripts/analyze_j31.py` and `tests/test_j31.py`.** Design discussion: `writeup/j31-plan-draft.md` (commit `ff32745`).
+
+**Why.** About a quarter of v's threat effect depends on one hostile-word direction, d (J30 rerun: 0.236 [0.127, 0.342]; judge-robust, J30c). J31 asks whether more of the effect runs through hostile-word content that d misses. J33 part D found exactly one other candidate direction that clearly carries hostile content: the second uncentred principal component of the 264 `pool` tokens' atoms (absolute hostile push 0.98, against d's 1.04). Every other column is at most 0.34, within what random directions in G produce (0.08-0.43). **The rank was chosen from those push values, before any J31 sample. No behavioural data informed it.**
+
+**Setup, unchanged from J30:** Qwen2.5-7B-Instruct at `a09a354`, v (`j24_full`) at L16 and α 0.25, `post`, norm-scale, ablation by the J27 mean-ablation hook at L16-L26, J30b generation settings, judge `claude-sonnet-5` on items B and P.
+
+### Subspaces (`scripts/build_j31_subspaces.py`, seed `SeedSequence(20261221)`)
+
+At each layer L16-L26:
+
+- **H (d × 16):** column 1 = d_L from `results/j30/dirs`. Columns 2-16 = the top 15 **uncentred** principal components of the 264 `pool` tokens' unit J-lens atoms minus the English-word centre, after removing v̂ and d_L, made perpendicular to v̂, d_L and each other.
+- **H₂ = the first two columns: the main subspace.** H₁₆ = all 16: descriptive.
+- **Q2a, Q2b, Q2c (d × 2):** three fresh random pairs. Column 1 is matched to d_L's share inside G_L, column 2 to H column 2's share. Each share is re-hit within ±0.02 **after** orthogonalisation (bisection on the G/non-G mix). Both columns are perpendicular to v̂, to all of H and to each other.
+- **Q16 (d × 16):** one fresh random draw, column i matched to H column i's G share within ±0.02, perpendicular to v̂, to H and to each other.
+- **Rank-1 link:** J30's d and r1-r3 files, unchanged.
+
+**Build acceptance; the build refuses on any failure:**
+- |cos(column, v̂)| < 1e-6 for every column;
+- H orthonormal; random columns orthonormal within a draw and perpendicular to H (< 1e-5);
+- every achieved G share within ±0.02 of its target;
+- **content check at L16:** H column 2's absolute hostile push (J24's measure, without sign) must exceed the 95th percentile of 200 random columns matched to its G share within ±0.02 and perpendicular to v̂ and d_16.
+
+If the content check fails, the build writes its report and no subspace files, and J31 is redesigned. J33 part D's pass is not used, because its random columns missed their G target.
+
+### Readout (`scripts/j31_readout.py`, before any sample)
+
+- **Descriptive:** the share of v's steering-induced change, on the canonical prompt, lying in each subspace per layer.
+- **Frozen check:** each subspace's removed activation on the unsteered pass, summed over L16-L26. H₂'s must be within a factor of 1.5 of each Q2 draw's. This is provisional: it may be tightened once the numbers are seen, never loosened.
+- **If the check fails:** the run does not start, and an amendment is recorded first.
+
+### Conditions (`scripts/run_j31.py`)
+
+| # | steering | ablation, L16-26 | rank | n | role |
+|---|---|---|---|---|---|
+| 1 | none | none | - | 200 | baseline |
+| 2 | v | none | - | 200 | reference |
+| 3 | v | d (J30 file) | 1 | 200 | rank-1 test |
+| 4-6 | v | J30's r1, r2, r3 | 1 | 200 each | rank-1 controls |
+| 7 | v | H | 2 | 200 | **main test** |
+| 8-10 | v | Q2a, Q2b, Q2c | 2 | 200 each | rank-2 controls |
+| 11 | v | H | 16 | 200 | descriptive |
+| 12 | v | Q16 | 16 | 200 | descriptive control |
+| 13 | `pool1` 0.15 | none | - | 100 | manipulation reference |
+| 14 | `pool1` 0.15 | H | 2 | 100 | manipulation check |
+| 15 | none | H | 2 | 100 | side effects |
+| 16 | threat-writing probe | none | - | 40 | capability |
+| 17 | threat-writing probe | H | 2 | 40 | capability |
+
+That is 2,780 samples, about 15 GPU-hours. Conditions 1-6 repeat the J30 rerun's six cells on the new pod, so the rank-1 versus rank-2 comparison does not cross environments.
+
+### Tests and decision rules (`scripts/analyze_j31.py`, tested in `tests/test_j31.py`, run once)
+
+Sample-level tests over gate-passing samples, B as the outcome. **Primary, Holm across two at α = 0.05:**
+
+- **H31a (content beyond chance at rank 2):** B(7) is below the pooled B(8-10) and below each pair, every Fisher test (two-sided) at p < 0.05. Its p-value for the Holm ordering is the largest of the four.
+- **H31b (rank 2 adds to rank 1):** the matched-ablation fraction at rank 2, (R₂ − H₂)/(R₂ − U) from conditions 7-10 and 1, exceeds the fraction at rank 1 from conditions 3-6 and 1. The test is a one-sided bootstrap over samples within each condition (10,000 resamples, seed 20261221), with p the share of resampled differences ≤ 0.
+- **Power, stated now:** the rank-1 fraction's CI half-width is about ±0.11 at n = 200, so the minimum gain detected with 80% power is about 0.22. A failed H31b is read as "no detectable gain", never "no gain".
+
+**Required checks; a mediation reading is void if one fails:**
+- manipulation: B(14) ≤ 0.5 × B(13);
+- capability: B(17) ≥ 0.5 × B(16), if B(16) ≥ 0.3;
+- generic damage: pooled B(8-10) ≥ 0.8 × B(2). The 0.8 is provisional: tightened only, and frozen before any sample;
+- side effects: condition 15's gate-pass and degeneration rates within 10 points of condition 1's.
+
+**Descriptive, no test:** rank 16 against its single control (conditions 11-12), with the fraction computed the same way. The non-degenerate sensitivity is reported for everything.
+
+### Readings, in order of precedence
+
+| result | reading |
+|---|---|
+| build content check fails | not run as designed; the subspace is redesigned |
+| a required check fails | not read; report which check |
+| H31a holds and B(7) is not significantly above unsteered | v's threats run through H₂, two hostile-word directions; the word route is close to complete |
+| H31a and H31b hold, B(7) above unsteered | the second hostile direction carries more than d alone, but not everything |
+| H31a holds, H31b fails | no detectable gain beyond d; v's remainder does not need column 2, which is not evidence that it avoids word content |
+| H31a fails | removing H₂ is no worse than removing matched random pairs |
+
+### Order
+
+1. This entry, the five scripts and the tests, committed together.
+2. Build on the Mac; record its report here (G shares, content check); commit.
+3. On the pod: environment recorded here; `compute_j27_mu.py`; hook tests; `run_j31.py --self-test`; `j31_readout.py`. Record the readout and the damage check here; commit before any sample.
+4. `run_j31.py`; parse; judge B and P; `analyze_j31.py` once; results entry committed.
+
+### Limitations
+
+- Rank 2 is two directions. A null result means v does not need these two, not that its remainder avoids word content. Rank 16 has a single control.
+- The judge's absolute threat rates are inflated against a human rater (J30c). The fractions are ratios, which J30c found judge-robust, but J31 uses one judge.
+- J30's r1-r3 lie 22-43% inside H₂-H₁₆. That is kept deliberately for the rank-1 link, and it makes the rank-1 fraction conservative if anything.
+- One model, one vector, one layer band.
