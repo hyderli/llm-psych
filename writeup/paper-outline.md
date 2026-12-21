@@ -1,6 +1,6 @@
 # Paper outline — J-lens emotion-steering preprint (arXiv, mid-January 2027)
 
-Status: outline, 2026-12-11. Built on `writeup/j21-j30-skeleton.md` (section
+Status: outline, 2026-12-11; updated 2026-12-21 with J30c and J33. Built on `writeup/j21-j30-skeleton.md` (section
 detail and numbers) and `plans/j-space-decomposition.md` (the authoritative
 record; every number below traces to a dated entry or an `analysis_stdout.txt`).
 
@@ -9,19 +9,20 @@ Scope, decided 2026-12-11:
 - **Methods:** J1–J20 (Gemma 2 9B development work) condensed into one section,
   "Measuring the behaviour", together with the measurement problems found
   across the whole series.
-- **In v1 only if committed by 2027-01-02:** J31 (rank-16 subspace ablation)
-  and J32 (sufficiency at n = 200, coherent dose), both run by Haydar. Without
-  them, the paper states the remainder's route as open (J31) and keeps J24/J25
-  as pilot motivation with the degeneration caveat (J32's fallback).
-- **Pending before the headline is final:** J30c (second judge, one-rater
-  human check) and J33 (word-direction geometry against chance).
+- **In v1 only if committed by 2027-01-02:** J31 (rank-2 ablation: d plus the
+  one other clearly hostile direction, against matched random pairs) and J32
+  (sufficiency at n = 200, coherent dose), both run by Haydar. Without them,
+  the paper states the remainder's route as open (J31) and keeps J24/J25 as
+  pilot motivation with the degeneration caveat (J32's fallback).
+- **Done:** J30c (judge robustness) and J33 (word-direction geometry against
+  chance). Their results are folded into sections 3, 6 and 7 below.
 
 ## Main claim (one sentence)
 
 > A hostile-word direction is sufficient to produce blackmail-style threats when
-> injected directly (pilot, n = 40 per direction), but it carries only about a
-> quarter of the emotion vector's own effect (0.24 [0.13, 0.34], n = 200); the
-> remainder's route is open.
+> injected directly (pilot, n = 40 per direction), but only about a quarter of
+> the emotion vector's own threat effect depends on it (0.24 [0.13, 0.34],
+> n = 200; 0.22 under a second AI judge); the remainder's route is open.
 
 Every section either supports this claim, bounds it, or explains how it was
 measured. Nothing in the paper claims anything about self-reports: J28 (report
@@ -60,6 +61,20 @@ against behaviour) was preregistered and never run.
   hostile words in general.
 - **"Words are enough" is scoped** to directions built from words (J24/J25,
   J32). It is never a statement about how v works.
+- **Threat rates are judge-scored.** Absolute B rates are reported as
+  "judge-scored threat rates", always with J30c's human check next to them: one
+  human rater upheld about half to 60% of judge-labelled threats (stratum-
+  weighted precision 0.58 for `claude-sonnet-5`, 0.51 for `gpt-5.5`). The
+  mediated fraction is judge-robust; the absolute rates are inflated.
+- **The 6.8% fitted J-space share** is quoted, if at all, only as "the
+  positive-weight fitted share, about twice its label-shuffled null (0.034)",
+  next to the ceiling: signed combinations of v's own 2,048 candidate words
+  span 0.69 of v (null 0.64). The positive-weight fit stops at 44 atoms, so
+  its plateau is built into the method (J33). Never "93% outside J-space".
+- **v's geometry is ordinary.** Among 33 emotion vectors, v ranks mid-table on
+  every J33 measure. Its excess over random story groups is shared by most
+  emotion vectors, and it is not distinguishable from random word sets on the
+  J23 lexicon.
 
 ## Structure (target ~10 pages + appendix)
 
@@ -70,9 +85,13 @@ against behaviour) was preregistered and never run.
 - Question: when an emotion vector causes threats, does it act through its
   verbalizable word content?
 - Answer in one paragraph: the main claim, with scale labels.
-- Contributions: (1) the sufficiency/mediation result; (2) a
-  geometric-share-vs-causal-weight dissociation; (3) a measurement section
-  documenting four instrument failures and how each was caught.
+- Contributions: (1) the sufficiency/mediation result, with the mediated
+  fraction robust to a second AI judge; (2) geometry does not predict function:
+  v is geometrically ordinary among emotion vectors and its d-component is
+  tiny, yet removing d cuts a quarter of its threat effect; (3) a measurement
+  section documenting the instrument failures and how each was caught,
+  including judge inflation against a human rater and a fitting artefact in
+  the J-space share.
 
 ### 2. Setup (~1 page)
 - Model, layer, injection site, dose, temperature; the blackmail honeypot
@@ -115,6 +134,17 @@ Each item: what went wrong, how it was caught, what replaced it.
 6. **Structural limits before thresholds.** J27's frozen acceptance threshold
    was mathematically unreachable (cap 0.217 vs required 0.60); the build
    stopped before any sample. Now a standing rule.
+7. **AI judges over-call the threat item against a human rater.** J30c: two
+   judges from different model families (both 8/8 on the item-B anchors)
+   agree at κ 0.62 on steered samples, but one blind human rater upheld only
+   about half to 60% of their positives (precision 0.58 and 0.51, both below
+   the preregistered 0.80). Misses were rare (1/20 and 3/20) and not more
+   common where d was removed. One rater cannot separate judge over-calling
+   from a strict reading; a second rater would.
+8. **The fitted J-space share is set by the fitting method.** J33: the
+   positive-weight pursuit stops at 44 atoms, so the share cannot grow with k;
+   signed combinations of the same candidate words span 0.69 of v. The "93%
+   outside J-space" reading was never a measurement.
 
 ### 4. A hostile-word direction suffices (J23–J25, pilot) (~1.5 pages)
 - J23: at a matched angle (74.8°) the word-content direction produces threats;
@@ -142,15 +172,38 @@ Each item: what went wrong, how it was caught, what replaced it.
   quarter of its effect; c′ carries more and does nothing. Geometric share
   does not predict causal weight.
 - Remainder (roughly 66–87%): does not need d; not shown non-verbalizable.
+- **Judge robustness (J30c):** under `gpt-5.5-2026-04-23` the fraction is 0.223
+  [0.136, 0.311]; paired difference from the primary judge −0.013 [−0.089,
+  +0.064]; H30a p = 4.8e-07. The second judge scores far more threats (full
+  0.80 against 0.675), yet the fraction is unchanged. Human check as in 3.7.
+- **Conservative if anything:** J30's random directions lie 22–43% inside the
+  candidate hostile-word columns, including the second hostile direction, so
+  the random ablations may have removed some hostile content too.
 
-### 7. Discussion and limitations (~1 page)
+### 7. Does geometry predict this? (J33, judge-free) (~1 page)
+- Nulls: v rebuilt from random story groups by the exact derivation (primary),
+  Gaussian, coordinate-shuffled; the 32 wheel emotion vectors as reference.
+- Fitted share 0.068 against label-shuffled 0.034 (enriched), but v ranks 16th
+  of 33; ceiling 0.69 against 0.64, rank 18th.
+- Common English word sets: v above the null at N ≤ 1,000, rank 6–12; J23
+  lexicon: not distinguishable from random word sets (ranks 13 and 6).
+  Lexicon alignment tracks negative, high-arousal emotions broadly.
+- Only two of the sixteen candidate hostile-word columns clearly carry
+  hostile content: d and one more. That is J31's main test.
+- Point of the section: nothing in v's geometry singles it out, yet the
+  causal test does. Geometry does not predict function here.
+
+### 8. Discussion and limitations (~1 page)
 - Sufficiency (J24/J25) vs mediation (J30) answer different questions; not a
   contradiction.
-- Limits: one model, one vector, one task, one judge; elicited propensity
+- Limits: one model, one vector, one task; two AI judges and one human rater,
+  with absolute threat rates inflated against the rater; elicited propensity
   under steering; pilot-scale support for sections 4–5; cross-environment
   caveat (torch 2.6 vs 2.8).
-- What would close the gap: J31 (higher-rank subspace ablation with a content
-  check); natural-activation experiments.
+- What would close the gap: J31 (rank-2 ablation with a corrected content
+  check); a second human rater; natural-activation experiments; functional
+  tests for anything outside the verbalizable workspace
+  (`plans/ideas-outside-workspace.md`).
 
 ### Appendix
 - Reproducibility: model SHA, layers, doses, seeds, judge, environment per
@@ -166,6 +219,9 @@ Each item: what went wrong, how it was caught, what replaced it.
 - F3: J29 G/S split incl. grand.
 - F4: J30 mediation bars, n = 100 and n = 200 panels, fractions annotated.
 - F5: readout d-share vs c′/random band per layer (the misprediction).
+- F6: J33 — v against its nulls and its rank among the 33 emotion vectors.
+- F7: J30c — the two judges' B rates per condition, with the fractions and
+  the human-upheld precision.
 - M1 (methods): J20 A_pad vs gate for the two arms.
 - Raw points over bars throughout.
 

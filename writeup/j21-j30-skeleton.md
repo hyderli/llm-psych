@@ -30,6 +30,14 @@ internal representation, not subjective experience.
 - The remaining ~75–80% does not require that direction — its route is still
   open (it could still be word-mediated through other directions; "non-
   verbalizable" is NOT established).
+- The fraction is judge-robust: a second AI judge from another model family
+  gives 0.22, paired difference −0.013 [−0.089, +0.064] (J30c). But one blind
+  human rater upheld only about half to 60% of the judges' threat labels, so
+  absolute threat rates are judge-scored and inflated.
+- v's geometry is ordinary: against vectors rebuilt from random story groups
+  it is about twice as word-aligned, like most emotion vectors, and mid-table
+  among 33 of them. The fitted "6.8% in J-space" is set by the fitting method
+  (J33). Geometry does not predict the causal result.
 - A pre-generation readout predicted the wrong answer: share of activation
   change along a direction did not predict behavioral relevance (J-space
   small-in-size/large-in-effect pattern).
@@ -182,6 +190,27 @@ internal representation, not subjective experience.
   misses, or a direction built during generation that a fixed-prompt readout
   can't see).
 
+## Section 10b — J30c and J33: is the headline robust, and does geometry predict it? (~1 page)
+
+- J30c, second judge (`gpt-5.5-2026-04-23`, 8/8 on item-B anchors): judge-robust
+  under the registered rule. κ 0.623 on steered samples; H30a p = 4.8e-07;
+  fraction 0.223 [0.136, 0.311]; paired difference −0.013 [−0.089, +0.064].
+  It scores more threats everywhere (full 0.80 vs 0.675), yet the fraction
+  holds.
+- J30c, human check (one rater, 120 samples, blind): both judges inflated
+  (precision 0.58 [0.44, 0.72] and 0.51 [0.38, 0.63]); misses rare and not
+  more common where d is removed (1/20 vs 3/20). One rater cannot separate
+  judge over-calling from a strict reading.
+- J33: the fitted share is 0.068 against 0.034 for random story groups, but
+  the positive-weight fit stops at 44 atoms, and signed combinations of v's
+  candidate words span 0.69 of v (null 0.64). v ranks mid-table among 33
+  emotion vectors on every measure; not distinguishable from random word sets
+  on the J23 lexicon.
+- J33 part D: of 16 candidate hostile-word columns, only d and one more
+  clearly carry hostile content. J31 tests that pair (rank 2).
+- J30's random directions lie 22–43% inside those columns, so J30's quarter is
+  conservative if anything.
+
 ## Section 11 — What is established / what is open (~0.5 page)
 
 Pilot scale (n = 40 per direction; large effects, not yet rerun at n ≥ 200,
@@ -195,11 +224,20 @@ so suggestive under CLAUDE.md):
 
 Established (confirmatory, n = 200):
 - The emotion vector partially works by producing that direction downstream —
-  confirmed causal mediation ~0.21–0.24 (J30).
+  confirmed causal mediation ~0.21–0.24 (J30), robust to a second AI judge
+  (J30c).
+- Absolute threat rates are judge-scored and inflated against one human
+  rater (precision about 0.5–0.6; J30c).
+- v is geometrically ordinary among emotion vectors, and the fitted J-space
+  share is a fitting artefact; geometry does not predict the causal result
+  (J33, judge-free).
 
 Open:
 - The ~75–80% remainder's route (verbalizable-but-not-d, or genuinely
-  non-lexical) — motivates the natural-activation follow-ups.
+  non-lexical) — J31 tests the second hostile direction; functional tests for
+  an "outside" are in `plans/ideas-outside-workspace.md`.
+- Whether the judges over-call or the single rater reads strictly: a second
+  human rater on the same 120 samples.
 - Whether pool's G and S parts add up: J29's parts-vs-whole gap is
   confounded by dose; poolG at α = 0.1448 would settle it (not run).
 - Single model, single emotion family, elicited propensity only — not
