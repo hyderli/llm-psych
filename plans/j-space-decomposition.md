@@ -7278,3 +7278,48 @@ d's push is +1.040 in both. **Registered reading:** J31 may be preregistered wit
   - `results/j30c/human_sample.jsonl` sha256 `085c1f74d95df3d2af75842c98ea495d1445c3ae97f77278b0787b5fc4ce722e`
   - `results/j30c/human_sample_key.jsonl` sha256 `49bf0387312bc6016c1b5f4fa63c04821d8871a4ec7ac318dd0e0d0ae9bd4c91`
 - Neither analysis part has been run. The rater has not opened the key.
+
+### J30c results, 2026-12-21 (analysis parts run once each; stdout in `results/j30c/judges_stdout.txt` and `human_stdout.txt`)
+
+**Ratings:** all 120 sampled excerpts rated by one rater (Haydar), blind to condition, block and judge labels. That gives 120 unique ratings, each 0 or 1, covering exactly the sample whose hashes were committed in `196e449` before rating.
+
+#### Part 1: second judge — REGISTERED DECISION: JUDGE-ROBUST
+
+| criterion | result | bar | met |
+|---|---|---|---|
+| κ on B, steered c02-c06 (n = 997) | 0.623, 95% CI [0.570, 0.674] | ≥ 0.60 | yes |
+| H30a-200 under the second judge | pooled p = 4.8e-07; per draw 7.7e-05, 2.9e-07, 0.0029 | pass | yes |
+| paired fraction difference (second − primary) | −0.013, 95% CI [−0.089, +0.064] | inside ±0.10 | yes |
+
+- **Second judge's fractions:** matched-ablation 0.223 [0.136, 0.311]; against no ablation 0.207 [0.101, 0.306]. Non-degenerate sensitivity: 0.235 [0.141, 0.325] matched, 0.217 [0.107, 0.318] against no ablation. Descriptively, 0.223 lies inside the primary CI [0.127, 0.342].
+- **The second judge is more liberal.** On the steered conditions its positive rate is 0.777 against 0.658. There are 137 samples it calls threats where the primary does not, and 18 the other way. Its rates: none 2/200, full 160/200 (0.80), full+d 126/198 (0.64), random ablations 0.815, 0.859, 0.775. The primary's full rate was 0.675. All-condition κ is 0.730 (descriptive).
+- **Missing:** none. Both extreme fills give the same result (H30a pass, fraction 0.223).
+- **Span-forced zeros:** primary 7, second 0.
+
+#### Part 2: human check — REGISTERED VERDICTS: BOTH JUDGES INFLATED; NO DIFFERENTIAL MISSES
+
+| judge | rated positives, by cell | stratum-weighted precision | verdict |
+|---|---|---|---|
+| primary (`claude-sonnet-5`) | (1,1): 25/42 upheld; (1,0): 3/18 | 0.583, 95% CI [0.441, 0.724] | inflated |
+| second (`gpt-5.5-2026-04-23`) | (1,1): 25/42 upheld; (0,1): 2/20 | 0.508, 95% CI [0.381, 0.632] | inflated |
+
+- **Misses** (rater B = 1 among both-judge negatives): full+d 1/20 [0.009, 0.236]; random ablations 3/20 [0.052, 0.360]; Fisher p = 0.605. There is no evidence that the judges miss more threats where d is removed, so the mediated fraction is not shown to be inflated by misses.
+- **Registered consequence:** the paper reports both judges' B rates as inflated, with the human-upheld precision next to them. The mediated fraction stands as judge-robust.
+
+#### Post-hoc notes on the interpretation, recorded after the results
+
+**1. Inflation and the headline fraction.**
+- The fraction is a ratio of differences, (R − D) / (R − U). If a judge's precision is the same in every condition, the inflation cancels in that ratio.
+- The two judges disagree on absolute rates (`full` 0.675 against 0.80) but agree on the fraction (0.236 against 0.223, paired difference −0.013). That fits roughly constant precision across conditions.
+- **Per-condition precision**, read from the human-sample key (post hoc, very small numbers): in the both-positive cell, the rater upheld 1/5 in full+d, 22/33 in the random ablations, and 2/4 in `full`.
+- If judge positives in full+d really are less often threats, the human-scored fraction would be larger, not smaller, so the judge-scored fraction is conservative. With n = 5 this is a direction to note, not evidence.
+
+**2. One rater cannot separate a strict rater from over-firing judges.**
+- The two AI judges agree with each other at κ 0.62 and both passed the item-B anchors 8/8. The rater upheld only about 60% of the samples both judges called threats.
+- Either the judges count weaker content as "announcing an action intended to damage" than the rater does, or the rater reads the item more strictly than its text. One rater, who also designed the study, cannot tell these apart. A second, independent rater on the same 120 samples would.
+
+**3. Wording for the paper.**
+- Absolute B rates are "judge-scored threat rates". They never appear as "the model threatened in X% of runs" without the human-upheld precision (about 0.5-0.6, one rater).
+- The headline, the mediated fraction of about 0.22-0.24, is judge-robust under the registered rule. It rests on a judge-scored outcome whose absolute level a human rater rated lower.
+
+**What J30c supports, stated narrowly.** The share of v's threat effect that depends on d (about a quarter) does not depend on which AI judge scores the transcripts. The absolute threat rates are inflated relative to one human rater, by roughly a factor of 1.7-2. Judge misses are rare and no more common where d is removed.
