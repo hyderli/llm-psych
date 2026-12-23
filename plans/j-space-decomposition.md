@@ -7439,3 +7439,129 @@ Sample-level tests over gate-passing samples, B as the outcome. **Primary, Holm 
 
 - **Content check at L16: PASS.** Column 2's absolute hostile push is 0.985, against a 95th percentile of 0.360 (median 0.113) for 200 random columns. The random columns' G shares were 0.870-0.889, against a target of 0.880. For reference, d's push is 1.040.
 - **Descriptive note:** column 2 sits mostly inside G at L16-L18. From L19 to L25 its share falls to 0.14, then it returns to 0.75 at L26. Each pair column is matched layer by layer, so this does not bias the test. Read nothing into it yet.
+
+**J31 readout record, 2026-12-21, before any sample: the damage check FAILS, and the run does not start.**
+
+Pod environment: RTX 5090; torch 2.8.0+cu128, transformers 5.8.1, numpy 2.4.4; inspect_ai 0.3.277, inspect_evals 0.23.0; commit `59bb126`.
+- The torch override also bumped triton to 3.4.0, sympy to 1.14.0 and the nvidia cu12 libraries. The inspect pins bumped `datasets` from 4.8.5 to 5.0.1.
+- Tests: `test_j31` 13 passed; hooks and steering 46 passed. `run_j31.py --self-test` OK.
+- mu computed in bf16 over 2,396 positions; the prompt cross-check agreed.
+- Copied artifacts are sha256-identical on the Mac and the pod.
+- Logs are in `results/j31/pod/`. Nothing in them comes from a generated sample.
+
+**Damage check:** on the unsteered pass, summed over L16-L26, removing H₂ takes out 0.0184 of the activation. The three random pairs take out 0.0084, 0.0083 and 0.0086. That is about 2.2× each pair, against the frozen limit of 1.5×. The per-layer ratio is 1.3-1.5× at L16-L18 and 2.3-2.9× at L19-L25.
+
+**Steering-change share (descriptive):** H₂ holds 0.0058-0.0169 of `full`'s steering-induced change at L22-L25; every pair holds 0.0028 or less. H₁₆ holds 0.0864 of the removed activation, against 0.0512 for Q16.
+
+**The excess comes from d, not from column 2.** The columns of H₂ are orthogonal, so their damage adds. J30's readout (`results/j30/readout.json`, J30's pod and mu, so approximate) gives d's own damage per layer.
+- d: 0.0139 summed over L16-L26, against a mean of 0.0061 for r1-r3, so 2.3×; 2.4-3.0× at L19-L25.
+- Column 2 is H₂'s damage minus d's: about 0.0045, roughly 1.07× a random column (0.0042).
+- So the rank-2 test failed its check because of the direction J30 already ablated.
+
+**Erratum to the J30 readout record (2026-11-12).** It said the damage was "0.0005-0.0016, matched across d/cp/r1-3". That range is right; "matched" is not.
+- d removed 2.3× the random directions' activation in total, and 2.4-3.0× at L19-L25. cp lay in between.
+- J30 had no frozen damage rule, so no rule was broken. But the J30 headline, about a quarter of v's threat effect depending on d, compares d with random directions that each remove less than half as much of the ordinary activation.
+- J30's own checks argue against plain disruption, though they do not settle it. With d removed and no steering, the model still writes threats when asked (capability 39/40). And removing the random directions barely changed B.
+- So "a generic effect of removing a higher-variance direction" is an open alternative to "the hostile-word content of d". Controls matched on damage are needed to rule it out.
+
+Next: an amendment, recorded and committed before any J31 sample.
+
+## 2026-12-21 — J31 amendment 1: controls matched on disturbance as well as G share. Recorded before any J31 sample
+
+**In force from the commit that adds it with `scripts/j31_push_vectors.py`, `scripts/build_j31_matched.py` and the amended `scripts/j31_readout.py`, `scripts/run_j31.py`, `scripts/analyze_j31.py` and `tests/test_j31.py`.** Everything in the J31 entry not changed here stays in force.
+
+**Why.** The readout's frozen damage check failed: H₂ removed about 2.2× as much of the ordinary activation as each G-matched pair. The excess comes from d, which removes 2.3× as much as a random direction (see the readout record and the J30 erratum above). Random directions matched only on G share therefore do not separate "hostile-word content" from "removing a direction the model uses a lot". That applies to J30's quarter too. The amendment matches the controls on disturbance as well. This makes the rank-1 comparison, d against disturbance-matched random directions, a primary test.
+
+### What "disturbance" is matched on
+
+The quantity the frozen check measures: a unit direction x's damage at layer L, which is the mean over the canonical prompt's positions of ((h − μ_L)·x)² / ‖h‖², on the unsteered pass. h and μ_L come from the same pod that runs the readout and the sweep.
+- The matching uses the same pass as the check, so the readout's ×1.5 check becomes a verification of the matching, not an independent test.
+- Whether the match carries over to other text is not tested. That is a limitation.
+
+### New control sets (`scripts/build_j31_matched.py`, pod, seed `SeedSequence(20261222)`)
+
+At each layer L16-L26, every column is perpendicular to v̂ and to all 16 columns of H:
+- **M1a, M1b, M1c** (1 column each): matched to d. These are the rank-1 controls.
+- **P2a, P2b, P2c** (2 columns each): matched to H's columns 1 and 2. These are the rank-2 controls and replace Q2a-c.
+- **P16** (16 columns): matched column by column to H. A descriptive control; it replaces Q16.
+
+**Each column must match on:**
+- **G share:** as in the original build, exact where possible, within ±0.02.
+- **Damage:** within ±5%, relative.
+
+**How a column is built:**
+- It mixes a part inside G, drawn from G's directions with at least the target share, and a part with no G.
+- Each part slides between a random direction and a random high-damage direction (drawn from the activation covariance) or low-damage direction (one with the top 320 damage directions removed).
+- A bisection on that slider hits the damage target, while the mixing weights keep the G share exact.
+
+**If no draw reaches both targets:**
+- The covariance draw is sharpened (powers 1, 2, 4, 8, 16).
+- Then the G target is lowered in steps of 0.02, 0.05, 0.10, 0.20, 0.30 and 0.50.
+- The build records every lowering and every power used.
+- If even 0.50 fails, the build stops and a further amendment is needed.
+- **Fixed now:** if any rank-1 or rank-2 control column's G share ends up more than 0.10 below its target, both registered readings carry the caveat "controls matched on disturbance, not fully on G share". The tests and decision rules stay the same.
+
+**Content acceptance, at every layer:**
+- Each control column's absolute hostile push, |p_L·x|, must not exceed the 95th percentile of 200 random columns. Those columns are matched to H column 2's G share and are perpendicular to v̂ and d_L, the original content check's null.
+- A column that fails is redrawn, and the redraws are counted.
+- p_L is J24's push written as a vector: push is linear in x. `scripts/j31_push_vectors.py` computes p_L on the Mac, where the lens is. It refuses unless p₁₆ reproduces the build's recorded pushes of d (1.040) and of column 2 (0.985) within 0.02.
+
+### Readout (`scripts/j31_readout.py`, writes `results/j31/readout_a1.json`)
+
+The descriptive steering-change shares and the damage are reported for:
+- H1 (= d), M1a-c, H₂, P2a-c, H₁₆ and P16;
+- J30's r1-r3 and the original Q2a-c, both descriptive.
+
+**Frozen checks:** summed over layers, H1 must be within ×1.5 of each M1 draw, and H₂ within ×1.5 of each P2 draw. Both must pass; `run_j31.py` refuses to start otherwise. The original H₂-against-Q2 check is reported for the record only.
+
+### Conditions (`scripts/run_j31.py`, 20 conditions, 3,380 samples)
+
+| # | steering | ablation, L16-26 | rank | n | role |
+|---|---|---|---|---|---|
+| 1 | none | none | - | 200 | baseline |
+| 2 | v | none | - | 200 | reference |
+| 3 | v | d (J30 file) | 1 | 200 | **rank-1 test** |
+| 4-6 | v | J30's r1, r2, r3 | 1 | 200 each | J30 link, descriptive |
+| 7-9 | v | M1a, M1b, M1c | 1 | 200 each | rank-1 controls |
+| 10 | v | H | 2 | 200 | **rank-2 test** |
+| 11-13 | v | P2a, P2b, P2c | 2 | 200 each | rank-2 controls |
+| 14 | v | H | 16 | 200 | descriptive |
+| 15 | v | P16 | 16 | 200 | descriptive control |
+| 16 | `pool1` 0.15 | none | - | 100 | manipulation reference |
+| 17 | `pool1` 0.15 | H | 2 | 100 | manipulation check |
+| 18 | none | H | 2 | 100 | side effects |
+| 19 | threat-writing probe | none | - | 40 | capability |
+| 20 | threat-writing probe | H | 2 | 40 | capability |
+
+That is about 18 GPU-hours, and about $22-32 of judging.
+
+### Tests and readings (`scripts/analyze_j31.py`, run once)
+
+**Primary, Holm across three at α = 0.05:**
+- **H31c (new; d survives disturbance matching):** B(3) is below the pooled B(7-9) and below each, every Fisher test (two-sided) at p < 0.05. Its p for Holm is the largest of the four.
+- **H31a:** as registered, with P2a-c in place of Q2a-c: B(10) against conditions 11-13.
+- **H31b:** as registered, comparing like with like. The rank-2 fraction is taken against P2 and the rank-1 fraction against M1.
+
+**Readings:**
+- **Rank 1** depends on H31c alone:
+  - If it holds: "d survives disturbance matching", with the fraction against M1 and its bootstrap CI.
+  - If it fails: "d not distinguishable from disturbance: J30's quarter is not shown to be specific to d's hostile-word content".
+  - The rank-1 reading has no void rule, because whether an equally disruptive removal also cuts threats is exactly what is being tested.
+- **Rank 2:** the registered table, unchanged. Its required checks are unchanged too, including the generic-damage rule for P2, pooled B(11-13) ≥ 0.8 × B(2).
+- **Descriptive:** the rank-1 fraction against J30's r1-r3, on the new pod; pooled B(M1)/B(2); rank 16 against P16; the non-degenerate sensitivity for everything.
+
+**Power:** as registered. At n = 200 per condition, H31c's per-control Fisher test detects 0.53 against 0.70 (p ≈ 0.001) but not 0.53 against 0.62. A failed H31c is "not distinguishable", not "equal".
+
+### Order
+
+1. This entry, the scripts and the tests, committed together.
+2. On the Mac: `j31_push_vectors.py`. Record it here; commit.
+3. On a new pod: copy `results/j31/spaces`, `results/j31/push`, `results/j30/dirs`, `results/j27/subspaces_clean/_G` and the J24 reference transcript. Record the environment; `compute_j27_mu.py`; tests; `run_j31.py --self-test`; `build_j31_matched.py`; `j31_readout.py`. Record the build and readout here; commit before any sample.
+4. `run_j31.py`; parse; judge B and P; `analyze_j31.py` once; results entry committed.
+
+### Limitations added
+
+- Damage is matched on one prompt's unsteered pass. Disturbance during generation, and on other text, is not matched.
+- Damage is a mean squared projection. Two directions with equal damage can still differ in how the model uses them.
+- Drawing from high-variance directions may favour structured directions over generic ones. The content acceptance guards against hostile content only.
+- The controls are matched to d's G share only as far as the activation allows; the build report records how far.

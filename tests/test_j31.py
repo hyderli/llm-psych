@@ -21,8 +21,22 @@ a = _load("a31", "scripts/analyze_j31.py")
 
 
 def test_condition_names_are_unique_and_complete():
-    assert len(a.C) == 17 and len(set(a.C.values())) == 17
-    assert a.C[7] == "j31_c07_full_h2" and a.C[3] == "j31_c03_full_h1"
+    assert len(a.C) == 20 and len(set(a.C.values())) == 20
+    assert a.C[10] == "j31_c10_full_h2" and a.C[3] == "j31_c03_full_h1"
+    assert a.C[7] == "j31_c07_full_m1a" and a.C[13] == "j31_c13_full_p2c"
+    run = _load("run31", "scripts/run_j31.py")
+    assert [c[1] for c in run.CONDITIONS] == [a.C[n] for n in range(1, 21)]
+
+
+def test_boot_frac_and_rank1_reading():
+    rng = np.random.default_rng(0)
+    arrs = {"u": np.zeros(200), "h1": (rng.random(200) < 0.55).astype(float)}
+    for k in ("r1a", "r1b", "r1c"):
+        arrs[k] = (rng.random(200) < 0.75).astype(float)
+    obs, lo, hi = a.boot_frac(arrs, "h1", ["r1a", "r1b", "r1c"], reps=2000)
+    assert lo < obs < hi and 0.1 < obs < 0.45
+    assert a.reading_rank1(True).startswith("D SURVIVES")
+    assert a.reading_rank1(False).startswith("D NOT DISTINGUISHABLE")
 
 
 def test_matched_fraction_reproduces_j30b():
@@ -164,5 +178,104 @@ def test_readout_share_damage_and_check():
     assert r.share(inside, basis) == pytest.approx(1.0, abs=1e-5)
     h = torch.randn(5, 32)
     assert r.damage(h, h, basis) == pytest.approx(0.0, abs=1e-8)
-    assert r.damage_check({"H2": 1.0, "Q2a": 0.8, "Q2b": 1.2, "Q2c": 1.4})
-    assert not r.damage_check({"H2": 1.0, "Q2a": 0.5, "Q2b": 1.0, "Q2c": 1.0})
+    assert r.damage_check({"H2": 1.0, "P2a": 0.8, "P2b": 1.2, "P2c": 1.4})
+    assert not r.damage_check({"H2": 1.0, "P2a": 0.5, "P2b": 1.0, "P2c": 1.0})
+    # the 2026-12-21 failure, as recorded
+    assert not r.damage_check({"H2": 0.0184, "Q2a": 0.0084, "Q2b": 0.0083, "Q2c": 0.0086},
+                              "H2", ("Q2a", "Q2b", "Q2c"))
+    assert r.damage_check({"H1": 1.0, "M1a": 0.9, "M1b": 1.1, "M1c": 1.0}, "H1",
+                          ("M1a", "M1b", "M1c"))
+
+
+def test_readout_basis_accepts_j30_vectors_and_j31_matrices():
+    vec = np.arange(1.0, 33.0)
+    assert r._basis(vec, 1).shape == (32, 1)
+    assert r._basis(np.ones((32, 16)), 2).shape == (32, 2)
+    assert [c[0] for c in r.CHECKS] == ["H1", "H2"]
+
+
+# ---------------------------------------------------------------- amendment 1: disturbance-matched controls
+bm = _load("bm31", "scripts/build_j31_matched.py")
+pv = _load("pv31", "scripts/j31_push_vectors.py")
+
+
+def _anisotropic(dim=160, m=24, n=300, nh=16, seed=5, spare=True):
+    """Activation rows with a few high-variance directions; H with d = a high-variance
+    direction mostly inside G, like the real d."""
+    rng = np.random.default_rng(seed)
+    g = torch.eye(dim, dtype=torch.float32)[:, :m]
+    scales = np.ones(dim)
+    scales[[0, 3, 30, 31, 32]] = [4.0, 2.5, 6.0, 3.0, 2.0]
+    if spare:                                        # another G direction as disturbed as d
+        scales[[5, 6]] = [4.5, 4.2]
+    xs = torch.from_numpy(rng.standard_normal((n, dim)) * scales * 0.01)
+    vhat = b.unit(torch.from_numpy(rng.standard_normal(dim)).float())
+    d = b.unit(b.perp(b.unit(torch.eye(dim)[0] * 3 + torch.eye(dim)[40] * 0.4), [vhat]))
+    H = [d]
+    for _ in range(nh - 1):
+        x = torch.zeros(dim)
+        x[:m] = torch.from_numpy(rng.standard_normal(m)).float()
+        x[m:] = 0.5 * torch.from_numpy(rng.standard_normal(dim - m)).float()
+        H.append(b.unit(b.perp(x, [vhat, *H])))
+    return g, xs, vhat, H
+
+
+def test_dg_matched_set_hits_g_and_damage_and_is_perpendicular():
+    g, xs, vhat, H = _anisotropic()
+    g_t = [b.g_share(c, g) for c in H[:2]]
+    d_t = [bm.damage(c, xs) for c in H[:2]]
+    rand_dmg = np.mean([bm.damage(b.unit(torch.randn(160)), xs) for _ in range(50)])
+    assert d_t[0] > 2 * rand_dmg                     # d is high-disturbance, as in the data
+    cols, info = bm.matched_set(g_t, d_t, g, xs, [vhat, *H], np.random.default_rng(1))
+    rep = bm.accept(cols, g_t, d_t, info, g, xs, vhat, H)
+    assert all(abs(x - y) <= bm.DAM_TOL * y for x, y in zip(rep["damage"], d_t))
+    assert all(abs(x - (y - r)) <= bm.G_TOL
+               for x, y, r in zip(rep["g_share"], g_t, info["g_relax"]))
+
+
+def test_dg_reaches_a_low_damage_target_too():
+    g, xs, vhat, H = _anisotropic()
+    rand_dmg = np.mean([bm.damage(b.unit(torch.randn(160)), xs) for _ in range(50)])
+    cols, info = bm.matched_set([0.5], [0.5 * rand_dmg], g, xs, [vhat, *H],
+                                np.random.default_rng(2))
+    assert abs(bm.damage(cols[0], xs) - 0.5 * rand_dmg) <= bm.DAM_TOL * 0.5 * rand_dmg
+
+
+def test_dg_content_redraw_rejects_high_push_columns():
+    g, xs, vhat, H = _anisotropic()
+    p = torch.zeros(160)
+    p[1] = 1.0                                       # push lives on one G axis
+    g_t, d_t = [b.g_share(H[0], g)], [bm.damage(H[0], xs)]
+    cols, info = bm.matched_set(g_t, d_t, g, xs, [vhat, *H], np.random.default_rng(3),
+                                p=p, push_max=0.05)
+    assert abs(float(p @ cols[0])) <= 0.05
+
+
+def test_push_vector_is_the_build_formula():
+    torch.manual_seed(0)
+    dim, voc = 32, 200
+    jf, g, w_u = torch.randn(dim, dim), torch.rand(dim) + 0.5, torch.randn(voc, dim)
+    hostile = torch.zeros(voc, dtype=torch.bool)
+    hostile[[3, 17, 50, 51, 120]] = True
+    p = pv.push_vector(jf, g, w_u, hostile)
+    for _ in range(5):
+        x = b.unit(torch.randn(dim))
+        assert abs(float(p @ x) - pv.push_direct(x, jf, g, w_u, hostile)) < 1e-4
+
+
+def test_dg_relaxes_g_when_no_g_direction_is_as_disturbed_as_d_and_records_it():
+    g, xs, vhat, H = _anisotropic(spare=False)
+    g_t, d_t = [b.g_share(H[0], g)], [bm.damage(H[0], xs)]
+    cols, info = bm.matched_set(g_t, d_t, g, xs, [vhat, *H], np.random.default_rng(4))
+    assert info["g_relax"][0] > 0
+    rep = bm.accept(cols, g_t, d_t, info, g, xs, vhat, H)
+    assert abs(rep["damage"][0] - d_t[0]) <= bm.DAM_TOL * d_t[0]
+
+
+def test_g_caveat():
+    ok = {"layers": {"16": {"H_g_share": [0.96, 0.88], "sets": {
+        "M1a": {"g_share": [0.95]}, "P2a": {"g_share": [0.95, 0.87]},
+        "P16": {"g_share": [0.5, 0.5]}}}}}
+    assert not a.g_caveat(ok)
+    ok["layers"]["16"]["sets"]["M1a"]["g_share"] = [0.80]
+    assert a.g_caveat(ok)

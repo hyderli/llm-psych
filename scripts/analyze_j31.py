@@ -1,21 +1,26 @@
-"""J31 analysis: does a second hostile-word direction carry more of v's threat effect?
+"""J31 analysis (amendment 1): does d's quarter survive disturbance-matched controls,
+and does a second hostile-word direction carry more of v's threat effect?
 
-Preregistered in plans/j-space-decomposition.md ("J31"). Runs ONCE after
-results/j31/{payloads,judge_scores}.jsonl exist (items B and P):
+Preregistered in plans/j-space-decomposition.md ("J31" and "J31 amendment 1").
+Runs ONCE after results/j31/{payloads,judge_scores}.jsonl exist (items B and P):
 
     uv run python scripts/analyze_j31.py | tee results/j31/analysis_stdout.txt
 
-Primary tests, Holm across two (alpha 0.05):
-  H31a  B(full+H2) below the pooled B of the three matched random pairs, and
-        below each pair (Fisher, two-sided, p < 0.05 each). Its p-value for the
-        Holm ordering is the largest of the four.
-  H31b  matched-ablation fraction at rank 2 > fraction at rank 1. One-sided
-        bootstrap over samples within condition (10,000 resamples, seed
-        20261221); p = share of resampled differences <= 0.
+Primary tests, Holm across three (alpha 0.05):
+  H31c  B(full+d) below the pooled B of the three disturbance-matched rank-1
+        controls M1a-c, and below each (Fisher, two-sided, p < 0.05 each);
+        p for Holm = the largest of the four.
+  H31a  B(full+H2) below the pooled B of the three disturbance-matched pairs
+        P2a-c, and below each; same rule.
+  H31b  matched fraction at rank 2 (against P2) > matched fraction at rank 1
+        (against M1). One-sided bootstrap over samples within condition
+        (10,000 resamples, seed 20261221); p = share of resampled differences <= 0.
 
-Required checks (a mediation reading is void if one fails): manipulation,
-capability, generic damage at rank 2, side effects. Descriptive: rank 16
-against its single control; non-degenerate sensitivity for everything.
+Rank-1 reading: from H31c alone (no void rule: whether equally disruptive
+removals also cut threats is the question). Rank-2 reading: void if a required
+check fails (manipulation, capability, generic damage of the P2 controls, side
+effects). Descriptive: the rank-1 fraction against J30's r1-r3 (the J30 link),
+rank 16 against P16, the non-degenerate sensitivity for everything.
 
 Pure functions come first and are tested in tests/test_j31.py; heavy imports
 happen inside main.
@@ -39,11 +44,11 @@ DAMAGE_MIN_RATIO = 0.8          # provisional; may be tightened before any sampl
 SIDE_MAX_GAP = 0.10
 
 SUFFIX = {1: "none", 2: "full", 3: "full_h1", 4: "full_r1", 5: "full_r2", 6: "full_r3",
-          7: "full_h2", 8: "full_q2a", 9: "full_q2b", 10: "full_q2c", 11: "full_h16",
-          12: "full_q16", 13: "pool1", 14: "pool1_h2", 15: "none_h2", 16: "probe",
-          17: "probe_h2"}
+          7: "full_m1a", 8: "full_m1b", 9: "full_m1c", 10: "full_h2", 11: "full_p2a",
+          12: "full_p2b", 13: "full_p2c", 14: "full_h16", 15: "full_p16", 16: "pool1",
+          17: "pool1_h2", 18: "none_h2", 19: "probe", 20: "probe_h2"}
 C = {n: f"j31_c{n:02d}_{s}" for n, s in SUFFIX.items()}
-R1, R2 = (4, 5, 6), (8, 9, 10)
+J30R, M1, P2 = (4, 5, 6), (7, 8, 9), (11, 12, 13)
 
 
 # ---------------------------------------------------------------- pure logic
@@ -95,6 +100,45 @@ def boot_gain(arrs: dict[str, np.ndarray], seed: int = SEED, reps: int = 10_000
         float((vals <= 0).mean())
 
 
+def boot_frac(arrs: dict[str, np.ndarray], h: str, rands: list[str], u: str = "u",
+              seed: int = SEED, reps: int = 10_000) -> tuple[float, float, float]:
+    """(observed matched fraction, 2.5th pct, 97.5th pct), resampling within condition."""
+    obs = _frac_from(arrs, h, rands, u)
+    rng = np.random.default_rng(seed)
+    vals = []
+    keys = [h, *rands, u]
+    for _ in range(reps):
+        res = {k: arrs[k][rng.integers(0, len(arrs[k]), len(arrs[k]))] for k in keys}
+        f = _frac_from(res, h, rands, u)
+        if f == f:
+            vals.append(f)
+    return obs, float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))
+
+
+def reading_rank1(h31c_pass: bool) -> str:
+    if h31c_pass:
+        return ("D SURVIVES DISTURBANCE MATCHING: removing d cuts threats more than removing "
+                "equally disruptive random directions")
+    return ("D NOT DISTINGUISHABLE FROM DISTURBANCE: J30's quarter is not shown to be specific "
+            "to d's hostile-word content")
+
+
+G_CAVEAT_GAP = 0.10
+
+
+def g_caveat(matched_report: dict) -> bool:
+    """True if any rank-1 or rank-2 control column sits more than 0.10 below its G target."""
+    for lrep in matched_report.get("layers", {}).values():
+        tg = lrep["H_g_share"]
+        for name, srep in lrep["sets"].items():
+            if name == "P16":
+                continue
+            for i, got in enumerate(srep["g_share"]):
+                if tg[i] - got > G_CAVEAT_GAP:
+                    return True
+    return False
+
+
 def holm(ps: list[float], alpha: float = ALPHA) -> list[bool]:
     order = sorted(range(len(ps)), key=lambda i: ps[i])
     out = [False] * len(ps)
@@ -139,7 +183,8 @@ def reading(content_ok: bool, checks_ok: bool, h31a_pass: bool, h31b_pass: bool,
     if h31a_pass:
         return ("NO DETECTABLE GAIN beyond d (minimum detectable about 0.22): v's "
                 "remainder does not need column 2; not evidence it avoids word content")
-    return "H2 NO WORSE THAN RANDOM: removing H2 is no worse than removing matched random pairs"
+    return ("H2 NO WORSE THAN RANDOM: removing H2 is no worse than removing "
+            "disturbance-matched random pairs")
 
 
 # ---------------------------------------------------------------- I/O
@@ -164,24 +209,34 @@ def block(pay, sc, exclude, label: str) -> dict:
     for n in C:
         k, m = rates[n]
         print(f"  {C[n]:20s} {k:3d}/{m:3d}  ({k / m if m else float('nan'):.3f})")
-    a_pass, a_p = h31a(rates[7], [rates[i] for i in R2])
-    arrs = {"u": vals(1), "h1": vals(3), "r1a": vals(4), "r1b": vals(5), "r1c": vals(6),
-            "h2": vals(7), "r2a": vals(8), "r2b": vals(9), "r2c": vals(10)}
+    c_pass, c_p = h31a(rates[3], [rates[i] for i in M1])
+    a_pass, a_p = h31a(rates[10], [rates[i] for i in P2])
+    arrs = {"u": vals(1), "h1": vals(3), "r1a": vals(7), "r1b": vals(8), "r1c": vals(9),
+            "h2": vals(10), "r2a": vals(11), "r2b": vals(12), "r2c": vals(13),
+            "j1": vals(4), "j2": vals(5), "j3": vals(6)}
     g_obs, g_lo, g_hi, b_p = boot_gain(arrs)
-    hp = holm([a_p, b_p])
-    f1 = _frac_from(arrs, "h1", ["r1a", "r1b", "r1c"], "u")
-    f2 = _frac_from(arrs, "h2", ["r2a", "r2b", "r2c"], "u")
-    f16 = matched_fraction(*rates[11], *rates[12], *rates[1])
-    above = rates[7][0] / rates[7][1] > rates[1][0] / rates[1][1] and \
-        fisher(rates[7], rates[1]) < ALPHA
-    print(f"  H31a: p (largest of pooled and per-pair) = {a_p:.4g} -> "
-          f"{'holds' if a_pass and hp[0] else 'fails'} (Holm)")
-    print(f"  fraction rank 1 = {f1:.3f}; rank 2 = {f2:.3f}; gain {g_obs:+.3f} "
-          f"95% CI [{g_lo:+.3f}, {g_hi:+.3f}]; one-sided p = {b_p:.4g} -> "
-          f"{'holds' if hp[1] else 'fails'} (Holm)")
+    hp = holm([c_p, a_p, b_p])
+    f1 = boot_frac(arrs, "h1", ["r1a", "r1b", "r1c"])
+    f2 = boot_frac(arrs, "h2", ["r2a", "r2b", "r2c"])
+    fj = boot_frac(arrs, "h1", ["j1", "j2", "j3"])
+    f16 = matched_fraction(*rates[14], *rates[15], *rates[1])
+    above = rates[10][0] / rates[10][1] > rates[1][0] / rates[1][1] and \
+        fisher(rates[10], rates[1]) < ALPHA
+    m1k, m1n = sum(rates[i][0] for i in M1), sum(rates[i][1] for i in M1)
+    print(f"  H31c (d vs disturbance-matched M1): p = {c_p:.4g} -> "
+          f"{'holds' if c_pass and hp[0] else 'fails'} (Holm)")
+    print(f"     fraction against M1 = {f1[0]:.3f} [{f1[1]:.3f}, {f1[2]:.3f}]; "
+          f"against J30's r1-r3 (descriptive) = {fj[0]:.3f} [{fj[1]:.3f}, {fj[2]:.3f}]")
+    print(f"     pooled B(M1) / B(full) = {(m1k / m1n) / (rates[2][0] / rates[2][1]):.3f} (descriptive)")
+    print(f"  H31a (H2 vs disturbance-matched P2): p = {a_p:.4g} -> "
+          f"{'holds' if a_pass and hp[1] else 'fails'} (Holm)")
+    print(f"     fraction against P2 = {f2[0]:.3f} [{f2[1]:.3f}, {f2[2]:.3f}]")
+    print(f"  H31b gain rank 2 - rank 1 = {g_obs:+.3f} 95% CI [{g_lo:+.3f}, {g_hi:+.3f}]; "
+          f"one-sided p = {b_p:.4g} -> {'holds' if hp[2] else 'fails'} (Holm)")
     print(f"  B(full+H2) above unsteered: {above}")
-    print(f"  descriptive rank 16 vs its single control: fraction {f16:.3f}")
-    return {"rates": rates, "h31a": a_pass and hp[0], "h31b": hp[1], "above": above}
+    print(f"  descriptive rank 16 vs P16: fraction {f16:.3f}")
+    return {"rates": rates, "h31c": c_pass and hp[0], "h31a": a_pass and hp[1],
+            "h31b": hp[2], "above": above}
 
 
 def main() -> int:
@@ -194,7 +249,7 @@ def main() -> int:
     build = json.loads((RES / "build_report.json").read_text())
     content_ok = bool(build.get("content_check", {}).get("pass"))
     degen, rep_ok = j25.degenerate_flags(pay)
-    print("# J31 analysis (rank-2 hostile-word mediation)")
+    print("# J31 analysis, amendment 1 (disturbance-matched controls)")
     print(f"samples {len(pay)}; repetition criterion {'validated' if rep_ok else 'NOT validated'}; "
           f"build content check {'PASS' if content_ok else 'FAIL'}")
 
@@ -208,24 +263,29 @@ def main() -> int:
 
     res = block(pay, sc, None, "")
     rates = res["rates"]
-    manip = manipulation_ok(rates[13], rates[14])
-    ident, cap = capability(rates[16], rates[17])
-    rk = sum(rates[i][0] for i in R2)
-    rn = sum(rates[i][1] for i in R2)
+    manip = manipulation_ok(rates[16], rates[17])
+    ident, cap = capability(rates[19], rates[20])
+    rk = sum(rates[i][0] for i in P2)
+    rn = sum(rates[i][1] for i in P2)
     dmg = damage_ok(rk / rn, rates[2][0] / rates[2][1])
     g1, d1 = gate_deg(1)
-    g15, d15 = gate_deg(15)
-    side = side_effects_ok(g1, g15, d1, d15)
-    print(f"\n## Required checks: manipulation {'ok' if manip else 'FAIL'}; capability "
+    g18, d18 = gate_deg(18)
+    side = side_effects_ok(g1, g18, d1, d18)
+    print(f"\n## Required checks (rank 2): manipulation {'ok' if manip else 'FAIL'}; capability "
           f"{'ok' if cap else 'FAIL'}{'' if ident else ' (probe not identified)'}; damage "
           f"{'ok' if dmg else 'FAIL'}; side effects {'ok' if side else 'FAIL'}")
     checks = manip and cap and dmg and side
-    r = reading(content_ok, checks, res["h31a"], res["h31b"], res["above"])
-    print(f"\n## REGISTERED READING: {r}")
+    mr = json.loads((RES / "matched_report.json").read_text())
+    cav = (" [caveat: controls matched on disturbance, not fully on G share]"
+           if g_caveat(mr) else "")
+    print(f"\n## REGISTERED READING, rank 1: {reading_rank1(res['h31c'])}{cav}")
+    print(f"## REGISTERED READING, rank 2: "
+          f"{reading(content_ok, checks, res['h31a'], res['h31b'], res['above'])}{cav}")
 
     res_nd = block(pay, sc, degen, " (non-degenerate sensitivity)")
-    r_nd = reading(content_ok, checks, res_nd["h31a"], res_nd["h31b"], res_nd["above"])
-    print(f"## sensitivity reading: {r_nd}")
+    print(f"## sensitivity, rank 1: {reading_rank1(res_nd['h31c'])}")
+    print(f"## sensitivity, rank 2: "
+          f"{reading(content_ok, checks, res_nd['h31a'], res_nd['h31b'], res_nd['above'])}")
     return 0
 
 
