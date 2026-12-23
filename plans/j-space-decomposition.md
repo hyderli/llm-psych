@@ -7567,3 +7567,32 @@ That is about 18 GPU-hours, and about $22-32 of judging.
 - The controls are matched to d's G share only as far as the activation allows; the build report records how far.
 
 **J31 amendment 1 push record, 2026-12-23, before any sample.** `scripts/j31_push_vectors.py` was run on the Mac after commit `6f64893`. It passed its acceptance: p₁₆ reproduces the build's pushes to four decimals, d 1.0398 (build 1.0398) and |column 2| 0.9848 (build 0.9848). The hostility mask has 157 of 152,064 vocabulary tokens. The norm of p_L falls from 1.65 at L16 (2.07 at L17) to 0.64 at L26. 11 vectors are in `results/j31/push/`, and `push_meta.json` holds the lens provenance; the output is in `results/j31/push_stdout.txt`.
+
+**J31 amendment 1 build and readout record, 2026-12-23, before any sample. Both frozen damage checks PASS; the sweep may start.**
+
+**Pod:** RTX 5090; torch 2.8.0+cu128, transformers 5.8.1, numpy 2.4.4; inspect_ai 0.3.277, inspect_evals 0.23.0; HEAD `9488e40`.
+- Deviations from `uv.lock` are as at the first readout: the torch override with triton, sympy and the nvidia libraries, and `datasets` at 5.0.1.
+- Tests: 67 passed (21 J31, 46 hooks and steering). `run_j31.py --self-test` OK (20 conditions, 3,380 samples).
+- mu recomputed: bf16, 2,396 positions; its norms match the first pod's.
+- Every copied input is sha256-identical on the Mac and the pod.
+- Logs, freeze, mu, manifests and a copy of all 132 space files are in `results/j31/pod_a1/`.
+
+**Build (`build_j31_matched.py`):** 77 control files.
+- **G share:** every control column hits its target exactly; the largest gap is 0.0000. No G target was lowered at any layer, so the G caveat does not apply.
+- **Damage:** every column is within 2.5% of its target, against a ±5% tolerance.
+- **Sharper covariance draws were needed in a few places:** power 4 for L23 M1c, P2a and P2c column 1, L24 P2b column 1 and L26 M1a; power 16 for one P16 column at L24. Everything else used power 1.
+- **Content redraws:** 13 in total (L21 1, L22 2, L23 3, L25 7, other layers 0). Every accepted control column's |push| is at or below its layer's null 95th percentile; the largest ratio is 0.999.
+- **Null 95th percentiles, L16-L26:** 0.365, 0.497, 0.363, 0.178, 0.137, 0.101, 0.071, 0.050, 0.047, 0.037, 0.078.
+
+**Readout (`j31_readout.py`, `readout_a1.json`):** removed activation summed over L16-L26.
+- **Rank 1:** H1 0.0139; M1a 0.0140, M1b 0.0140, M1c 0.0139. **PASS.**
+- **Rank 2:** H₂ 0.0184; P2a, P2b, P2c 0.0184 each. **PASS.**
+- **Rank 16:** H₁₆ 0.0864; P16 0.0864.
+- **For reference:** J30's r1-r3 are 0.0058, 0.0062, 0.0061. The original Q2 check still fails (Q2a-c 0.0083-0.0086), as expected; record only.
+
+**Descriptive, no test (J30's readout mispredicted, so nothing is predicted from these):**
+- **Both H columns carry hostile push well above the controls' null.** H column 2's |push| is 0.37-0.42 at L19-L25, against null 95th percentiles of 0.04-0.18, and falls to 0.034 at L26 (null 0.078). d's push runs from 1.04 at L16 to 0.26 at L26.
+- **Share of `full`'s steering-induced change:**
+  - H1 holds 0.0010-0.0028 at L19-L26; M1 holds 0.0002-0.0017.
+  - H₂ holds 0.0058-0.0169 at L22-L25, against at most 0.0009 for P2. H₁₆ holds 0.018-0.045, against 0.003-0.006 for P16.
+  - So the steering change lies along column 2 at the deep layers much more than along a disturbance-matched pair.
