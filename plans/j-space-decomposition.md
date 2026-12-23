@@ -7565,3 +7565,5 @@ That is about 18 GPU-hours, and about $22-32 of judging.
 - Damage is a mean squared projection. Two directions with equal damage can still differ in how the model uses them.
 - Drawing from high-variance directions may favour structured directions over generic ones. The content acceptance guards against hostile content only.
 - The controls are matched to d's G share only as far as the activation allows; the build report records how far.
+
+**J31 amendment 1 push record, 2026-12-23, before any sample.** `scripts/j31_push_vectors.py` was run on the Mac after commit `6f64893`. It passed its acceptance: p₁₆ reproduces the build's pushes to four decimals, d 1.0398 (build 1.0398) and |column 2| 0.9848 (build 0.9848). The hostility mask has 157 of 152,064 vocabulary tokens. The norm of p_L falls from 1.65 at L16 (2.07 at L17) to 0.64 at L26. 11 vectors are in `results/j31/push/`, and `push_meta.json` holds the lens provenance; the output is in `results/j31/push_stdout.txt`.
