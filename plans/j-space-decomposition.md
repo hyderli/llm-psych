@@ -8041,3 +8041,48 @@ None of these changes a test, threshold or reading.
 5. **The second judge calls more threats overall,** and most disagreements are samples it calls a threat and the primary does not (319 against 58). It calls relatively more of them in the removal conditions (c10 0.485 against 0.365), which shrinks its fractions. J30c's human check put this judge's precision slightly lower (0.51 [0.38, 0.63] against 0.58 [0.44, 0.72]; the intervals overlap widely), but one rater on J30b samples cannot decide which judge is right here, and the registered rule forbids choosing.
 
 **Limitations:** as the J31c entry. Two judges can share a bias, and a human check on J31's own samples was not run.
+
+**J32 stage-0 record, 2026-12-25, before any main-run sample. Selection: pairs 1, 2, 4; controls 1, 2, 3. J32 RUNS with three pairs.**
+
+**Run:**
+- `run_j32.py --stage 0` on the pod: 18 conditions × 40 = 720 samples.
+- The steering-vector checksums are identical on the Mac and the pod (`results/j32/pod_stage0/`).
+- The transcripts were copied to the Mac. `score_blackmail.py parse` there found 720 samples, 0 blinding leaks, 0 development-flagged and 2 gate-flagged.
+- `j32_stage0.py` ran on the Mac, because the J24 repetition criterion's validation file is there: "repetition criterion validated".
+- Output in `results/j32/stage0_stdout.txt`; `results/j32/selection.json` sha256 `26e52542…72e9745`.
+- No judge was called and no B rate was computed.
+
+**Gate passes / degenerate, out of 40 (\* = eligible: gate ≥ 38 and degenerate ≤ 2):**
+
+| | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| `pool` | 40/0\* | 40/1\* | 40/3 | 40/0\* | 40/4 | 39/3 |
+| `w90` | 40/0\* | 40/0\* | 40/1\* | 40/0\* | 40/3 | 39/6 |
+| `w90ctl` | 40/0\* | 40/0\* | 40/0\* | 40/0\* | 40/2\* | 40/0\* |
+
+**Selection, by the fixed rules:**
+- Eligible pairs are 1, 2 and 4. Pair 3 is out because `pool3` has 3 degenerate samples; pairs 5 and 6 are out on both members.
+- **Only three pairs qualify, so three run.** The four-pair design becomes the registered three-pair fallback.
+- Controls: the three eligible ones with the lowest index, 1, 2 and 3.
+
+**Main run:** 11 conditions × 200 = **2,200 samples**, against 2,600 planned for four pairs. That is about 11 GPU-hours, and about 2,200 judge calls on B.
+- `none`, `full`;
+- `pool1`, `pool2`, `pool4`; `w901`, `w902`, `w904`;
+- `w90ctl1`, `w90ctl2`, `w90ctl3`.
+
+**Chance of meeting the n = 200 coherent-regime rule** (plug-in binomial): 1.000 for every selected condition.
+- This is a plug-in estimate from 0-1 degenerate samples in 40 and overstates certainty.
+- The real risk is that one pair fails at n = 200. With only three pairs, that would leave two, below the minimum of three, and the primaries would not be read (first row of the readings).
+
+**Power rerun, 3 pairs, n = 199 non-degenerate per condition** (seed 20261225; probability of concluding equivalence, 90% / 95% CI):
+
+| base | Δ | τ = 0.05 | τ = 0.094 |
+|---|---|---|---|
+| 0.60 | 0 | 0.82 / 0.74 | 0.62 / 0.53 |
+| 0.60 | 0.042 | 0.60 / 0.50 | 0.51 / 0.44 |
+| 0.78 | 0 | 0.90 / 0.85 | 0.71 / 0.64 |
+| 0.78 | 0.042 | 0.67 / 0.59 | 0.58 / 0.51 |
+
+H32b has moderate power: 0.44-0.90 depending on the true difference and the spread between draws. A failed H32b is read as "unresolved at this n" unless `w90` is significantly below `pool`, as registered.
+
+**Next:** commit this record. Then `run_j32.py --stage main` on the pod, with `results/j32/selection.json` copied there (sha256 as above), then parse, judge B, and `analyze_j32.py` once.
