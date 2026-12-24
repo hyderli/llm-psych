@@ -7596,3 +7596,15 @@ That is about 18 GPU-hours, and about $22-32 of judging.
   - H1 holds 0.0010-0.0028 at L19-L26; M1 holds 0.0002-0.0017.
   - H₂ holds 0.0058-0.0169 at L22-L25, against at most 0.0009 for P2. H₁₆ holds 0.018-0.045, against 0.003-0.006 for P16.
   - So the steering change lies along column 2 at the deep layers much more than along a disturbance-matched pair.
+
+**J31 sweep record, 2026-12-24, before any parsing or judging.** `run_j31.py` ran on the amendment-1 pod at the commit recording the build and readout, from 15:46 to 07:16 UTC (about 15.5 hours; conditions 14-15 at rank 16 took about 5).
+- All 20 conditions report success with the registered counts: 200 for conditions 1-15, 100 for 16-18 and 40 for 19-20, 3,380 in total.
+- There were no sample errors. Each condition has exactly one `.eval` file, so nothing was resumed.
+- Each log's recorded settings match the conditions table: alpha, steering terms, ablation set and rank, and L16-26 for every ablated condition.
+- Copied to the Mac, sha256-identical:
+  - `emotion_steering/logs/j31/` (20 logs);
+  - `eval_outputs/j31/` (20 transcript dumps, gitignored, containing blackmail text by design);
+  - `results/j31/pod_a1/sweep_stdout.txt` and `dryrun_stdout.txt`.
+- `results/j31/matched_report.json` was copied from `pod_a1/` to the path `analyze_j31.py` reads; sha256 `2ff4504e…`, identical.
+- The pod was terminated after the copy.
+- Next, unchanged: parse, export B and P, judge (`claude-sonnet-5`), ingest, then `analyze_j31.py` once.
