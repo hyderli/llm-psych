@@ -7990,3 +7990,13 @@ None of these changes a test, threshold or reading.
 - A second judge tests judge dependence, not validity. Two judges can share a bias. J30c's human check found both inflated by a factor of about 1.7–2.
 - Content specificity at rank 2 is still untested: there is no admiring-word control at rank 2.
 - Disturbance was matched on one prompt's unsteered pass only (J31). This entry does not change that.
+
+**J31c run record, 2026-12-25, before the analysis.**
+- **Calibration:** `gpt-5.5-2026-04-23` at medium on the item-B anchors scored **8/8** (5/5 easy, 3/3 hard; `results/j31c/calibration_stdout.txt`), meeting the bar.
+- **Pass 1:** 2,229 of 2,593 prompts scored. 364 failed with `RateLimitError` when the account's credits ran out (`judge.log`). The failures are rate limits, not refusals or parse failures, and are independent of content.
+- **Pass 2:** re-attempted only the 364 error rows, and all succeeded (`judge_pass2.log`). Still missing: 0. No third pass. Every scored row reports `gpt-5.5-2026-04-23`.
+- **Ingest** (`ingest_stdout.txt`): 2,593 judgements, one for each gate-passing sample in c01-c13, including c03's two samples the primary judge could not score.
+  - 0 span-forced zeros, against 23 on B for the primary judge in J31.
+  - 0 empty payloads.
+  - Ingest's "rows dropped: 364" are pass 1's error rows, which stay in the raw file next to their pass-2 results; each sample counts once.
+- **Next:** `analyze_j31c.py` once.
