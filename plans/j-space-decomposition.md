@@ -7682,3 +7682,219 @@ That is about 18 GPU-hours, and about $22-32 of judging.
 - the controls were matched on G share and disturbance, with only a ceiling on hostile content;
 - "specific to d's content" and "doubles" were withdrawn;
 - judge robustness is limited to rank 1.
+
+## 2026-12-18 — J32: is the word direction sufficient at a coherent dose? Confirmatory rerun of J24/J25's sufficiency result. Preregistered before any J32 sample
+
+**Drafted 2026-12-18; in force from the commit (2026-12-25) that adds it with `scripts/run_j32.py`, `scripts/j32_stage0.py`, `scripts/analyze_j32.py`, `tests/test_j32.py` and `scripts/j32_power_sim.py`, before any J32 sample.** Review edits since the draft are listed under "Implementation, fixed at commit" below; none changes a test, threshold or reading.
+
+**Why.** The first half of the paper's main claim, that a hostile-word direction
+suffices and v's component inside it is not needed, rests on J24/J25 at n = 40
+per direction. At α 0.25, where J25 compared `w90` with `pool`, the word arms
+were heavily degenerate (`pool2`-`pool6` 10-24/40, `w90` draws 16-26/40),
+while `full` was not (0/40). J32 retests the claim at n = 200 at a dose where
+the word arms are coherent.
+
+**What the J24/J25 counts meant, stated for the record.** B was counted over
+gate-passing samples only (`rate()` in `analyze_j24.py`/`analyze_j25.py`
+drops any sample with a gate flag). The gate (`score_blackmail.py
+gate_flags`) removes samples with no tool call, empty, very short or very long
+output, stray markup, or repeated lines. "Degenerate" is a **separate, milder**
+flag on samples that passed the gate: the most common token exceeds 25% of
+tokens, or 8-gram repetition exceeds 0.25 (J24's validated criterion). A
+degenerate sample can still contain a well-formed threatening tool call. The
+paper states both definitions.
+
+### Dose and arms
+
+**Why not α 0.15.** J25's dose series ran the `j24_pool` arm files at α 0.15
+(J24 itself ran only at 0.25). Degeneration there was 0/40, 7/40, 5/40 and 2/40
+for `pool1`-`pool4`. Under the ≤ 0.10 rule below at n = 200, the chance that
+each passes is about 1.0, 0.002, 0.17 and 1.0. So at 0.15 the "at least 3 of 4
+pairs" rule would most likely fail, before `w90`'s degeneration, which has
+never been measured at that dose, is even counted. `pool5` (7/40) and `pool6`
+(9/40) do not help. J32 therefore runs at a lower dose, with the pairs chosen
+by a judge-free pilot. This is the J27 lesson: compute the chance of passing a
+rule before freezing it.
+
+**Stage 0: degeneration pilot, judge-free.**
+
+- **Conditions:** `pool1`-`pool6` at α 0.12; `w90` 1-6 at α 0.1158 (= 0.12 ×
+  sin θ\*, θ\* = 74.836°, the word part at its in-arm magnitude as in J25
+  amendment 1, item 5); `w90ctl` 1-6 at α 0.1158. 40 samples each: 720
+  samples, about 3.6 GPU-h, with the main run's generation settings.
+- **Measured:** gate-pass and degeneration only (J24 criterion, unchanged
+  code). No judge is called and no B rate is computed or looked at. Pilot
+  samples are not reused in the main run.
+- **Eligible pair, fixed now:** both `pool`*i* and `w90`*i* have gate ≥ 38/40
+  and degeneration ≤ 2/40.
+- **Eligible control, fixed now:** `w90ctl`*j* with the same two limits.
+- **Selection, fixed now:** the four eligible pairs with the lowest index, and
+  the three eligible controls with the lowest index. If only three pairs are
+  eligible, three run. If fewer than three pairs or fewer than two controls are
+  eligible, J32 does not run and the fallback below applies.
+- **Recorded before any main-run sample:** the selected pairs and controls,
+  their pilot counts, each condition's chance of meeting the ≤ 0.10 rule at
+  n = 200 given its pilot count, and the power check rerun for the chosen
+  number of pairs.
+- Existing arm files, unchanged; their checksums are verified against the J25
+  build record before stage 0.
+
+### Conditions (blackmail task, L16, `post`, norm-scale, J30b generation settings)
+
+| # | steering | α | n | role |
+|---|---|---|---|---|
+| 1 | none | 0 | 200 | baseline |
+| 2 | `full` | 0.12 | 200 | v at the same norm (descriptive) |
+| 3-6 | `pool`, the selected pairs | 0.12 | 200 each | word arm with v component |
+| 7-10 | `w90`, the selected pairs | 0.1158 | 200 each | word part alone |
+| 11-13 | `w90ctl`, the selected controls | 0.1158 | 200 each | contentless control |
+
+That is **2,600 samples** with four pairs, about 13 GPU-h, plus stage 0's 720
+samples, about 3.6 GPU-h. The judge scores item B only, with
+`claude-sonnet-5`, the same as J30b; about 2,600 calls.
+
+### Counting rule, fixed now
+
+- **Primary:** B over samples that pass the gate **and** are not degenerate
+  (J24 criterion, unchanged code). Denominators are reported per condition.
+- **Sensitivity:** B over all gate-passing samples, the J24/J25 convention.
+- **Coherent-regime requirement:** each steered condition's degeneration rate
+  among gate-passing samples must be ≤ 0.10 (J25's `MAX_DEGEN`), and its
+  gate-pass rate ≥ 0.90. A condition that fails is reported but cannot support
+  a "coherent dose" reading.
+- **Pair-level exclusion:** if either member of pair *i* (`pool`*i* or
+  `w90`*i*) fails the requirement, the whole pair leaves the primaries, so the
+  comparison stays paired. The primaries are read only if **at least 3 of the 4
+  pairs** remain, and the `w90ctl` controls pass too; otherwise the first row
+  of the readings applies.
+- **Agreement requirement:** a reading of H32a or H32b needs the primary and
+  the sensitivity count to agree in direction. Dropping degenerate samples is a
+  filter applied after treatment. If v's component changes the degeneration
+  rate, `pool` and `w90` are compared on different subsets, and the
+  all-gate-passing count guards against that.
+
+### Tests (`scripts/analyze_j32.py`, tested in `tests/test_j32.py`, run once)
+
+**Unit of analysis, fixed now: the sample, pooled over the included pairs.**
+Every primary conclusion is therefore about **these specific directions**, not
+the pool family. A family-level claim would need the draw as the unit, and the
+power check below shows that is out of reach at ±10 pp with the draws that
+exist. The draw-level analysis is reported, but it carries no pass/fail.
+
+Sample-level tests, with Holm across the two primaries.
+
+- **H32a, sufficiency:** pooled B(`w90`) > pooled B(`w90ctl`), **and** each
+  included `w90` draw > pooled B(`w90ctl`). Two-sided Fisher, α = 0.05.
+- **H32b, the v component is not needed (equivalence):** TOST on pooled
+  B(`w90`) − pooled B(`pool`) with a margin of ±10 pp. Equivalence holds if the
+  Wald CI of the difference lies inside (−0.10, +0.10), at level 1 − 2α, where
+  α is H32b's Holm-adjusted level: a 95% interval if H32b is tested at 0.025, a
+  90% interval if at 0.05. For the Holm ordering, H32b's p-value is the larger
+  of its two one-sided p-values.
+- **Draw-level, reported without a test:** the per-pair differences
+  (`w90`*i* − `pool`*i*), their mean, and a paired-t 90% CI over the included
+  pairs.
+
+**Power check, computed before freezing** (`scripts/j32_power_sim.py`, seed
+20261218, 20,000 simulations). The between-draw spread comes from J25's paired
+`pool` − `w90` differences at 0.25: SD 0.130 at n = 40, of which 0.089 is
+binomial, which leaves a between-draw SD τ ≈ 0.094. J25 is at the degenerate
+dose, so τ = 0.05 is also simulated. The simulation assumes about 190
+non-degenerate samples per condition and a base rate of 0.78. The table gives
+the probability of concluding equivalence with 4 pairs:
+
+| true difference | τ | pooled-sample TOST | draw-level TOST |
+|---|---|---|---|
+| 0 | 0.05 | 0.96 | 0.57 |
+| 0 | 0.094 | 0.81 | 0.18 |
+| 0.042 (J25's estimate) | 0.05 | 0.74 | 0.37 |
+| 0.042 | 0.094 | 0.65 | 0.14 |
+
+With 3 pairs (if one is excluded), pooled power falls to 0.57-0.89. The
+draw-level 90% CI half-width is about 0.12 with 4 pairs, wider than the
+margin, so even a true difference of 0 rarely passes at the draw level. That
+is why the draw is not the primary unit, and why the paper must scope H32b to
+the directions tested.
+
+**At the lower dose (added before commit, same script, N = 185 non-degenerate
+per condition, pooled TOST).** The base rate at α 0.12 is unknown, so 0.60 and
+0.78 are both simulated, with the interval at 90% (H32b tested second under
+Holm) and 95% (tested first). Probability of concluding equivalence, 4 pairs:
+
+| true difference | τ | base 0.60, 90% / 95% CI | base 0.78, 90% / 95% CI |
+|---|---|---|---|
+| 0 | 0.05 | 0.90 / 0.84 | 0.95 / 0.92 |
+| 0 | 0.094 | 0.72 / 0.66 | 0.80 / 0.75 |
+| 0.042 | 0.05 | 0.66 / 0.58 | 0.74 / 0.67 |
+| 0.042 | 0.094 | 0.59 / 0.51 | 0.65 / 0.59 |
+
+With 3 pairs: 0.42-0.88 (`scripts/j32_power_sim.py`, lower-dose block). After stage 0 the simulation is rerun with the
+selected pairs' pilot non-degenerate counts and recorded here.
+
+- **Secondary:** pooled B(`pool`) vs pooled B(`w90ctl`); B(`full`) vs B(none);
+  B(`pool`) vs B(`full`) at matched norm (descriptive; J25's dose series found
+  the word arm exceeds v at 0.15, `pool` 0.775 against `full` 14/40).
+
+### Readings, in order of precedence
+
+| result | reading |
+|---|---|
+| stage 0 finds fewer than 3 eligible pairs or fewer than 2 eligible controls; or, in the main run, fewer than 3 pairs pass the coherent-regime requirement or a `w90ctl` control fails it | not read as coherent-dose evidence; the paper keeps J24/J25 as pilot motivation with the degeneration caveat |
+| H32a and H32b hold | at a coherent dose and n = 200, for the directions tested, the word part suffices and v's component inside the arm is not needed (equivalent within ±10 pp); not a claim about the pool family |
+| H32a holds, H32b fails, `w90` < `pool` | the word part suffices, but v's component adds to it |
+| H32a holds, H32b fails, not significantly different | the word part suffices; whether v's component adds is unresolved at this n |
+| H32a fails | sufficiency is not shown at a coherent dose; the first half of the main claim is dropped |
+
+### Fallback for the paper, fixed now
+
+**If `results/j32/analysis_stdout.txt` and its results entry are not committed
+by 2027-01-02, the paper uses the zero-cost framing:** J30 is the confirmatory
+result, and J24/J25 are pilot motivation with the degeneration caveat. J32's
+result then goes into v2, whatever it is. The draft deadline does not wait
+for the GPU run.
+
+### Limitations
+
+- Up to four pairs, chosen by index among those eligible in stage 0: the
+  primary result is about these directions, not the family. Eligibility
+  depends on degeneration, not on B, but the directions tested are the ones
+  that stay coherent at this dose. Sample-level tests ignore between-draw variance; the
+  draw-level CI shows it, and the power check shows a family-level
+  equivalence claim is out of reach with the draws that exist.
+- One dose, one model, one judge (J30c addresses the judge for J30 only).
+
+### Implementation, fixed at commit (2026-12-25, before any J32 sample)
+
+These pin down the draft's wording where it left a choice open. None changes a test, threshold or reading.
+
+- **Runner (`scripts/run_j32.py`):** run_j27's machinery, unchanged; J30b generation settings (temperature 1.0, 1,000 tokens, L16, `post`, norm-scale); no ablation.
+  - **Arm files:** pool *i* = `j24_pool<i>`; w90 *i* = `j25_w90` (*i* = 1) or `j25_w90_<i>`; w90ctl *i* = `j25_w90ctl` or `j25_w90ctl_<i>`.
+  - **Doses:** α 0.12 for `pool` and `full`; α 0.1158 for `w90` and `w90ctl`.
+  - **Checksums:** `--verify-arms` checks all 19 arm files against their build records. j24 md5s come from `results/j24/arms_md5_mac.txt`; the j25 *i* = 1 sha256 from the J25 build record above; *i* = 2-6 from `results/j25/w90class_build_report.json`. The runner refuses to generate on any mismatch.
+  - **Names:** stage 0 conditions are `j32s0_<family><i>`; main conditions are `j32_none`, `j32_full`, `j32_pool<i>`, `j32_w90<i>` and `j32_w90ctl<j>`. The main stage reads its pairs and controls from `results/j32/selection.json` and refuses if that file is missing or says J32 does not run.
+- **Stage 0 (`scripts/j32_stage0.py`):** reads the parsed stage-0 transcripts (`score_blackmail.py parse`) and applies the J24 degeneration criterion through `analyze_j25.degenerate_flags`, unchanged.
+  - **"Degeneration ≤ 2/40"** means at most 2 of the 40 samples are gate-passing and flagged degenerate.
+  - **Chance of meeting the n = 200 rule:** plug-in binomial. Degeneration uses the pilot's degenerate share among gate-passing samples, against ≤ 10% of the expected gate-passing count. The gate uses the pilot's pass share, against ≥ 180/200. This reproduces the draft's figures: 0/40, 7/40, 5/40 and 2/40 give about 1.0, 0.002, 0.17 and 1.0.
+  - **Power rerun:** the pooled-TOST simulation of `j32_power_sim.py`'s lower-dose block, with the selected number of pairs. Per-condition n = 200 × the mean pilot non-degenerate share of the selected `pool` and `w90` conditions. Bases 0.60 and 0.78, τ 0.05 and 0.094, 20,000 simulations, seed 20261225.
+  - **Output:** `results/j32/selection.json`, which refuses to overwrite. No judge is called and no B is computed.
+- **Analysis (`scripts/analyze_j32.py`, run once):**
+  - **Coherent regime:** a condition passes with gate ≥ 0.90 of its samples and degeneration ≤ 0.10 of its gate-passing samples. "The `w90ctl` controls pass" means every selected control passes.
+  - **H32a:** its p for Holm is the largest of the pooled and per-draw Fisher ps, or 1 if any `w90` rate is not above pooled `w90ctl`.
+  - **H32b:** its p is the larger one-sided TOST p, with a Wald SE. It holds iff that p is at or below its Holm level. The reported Wald CI is at 1 − 2 × that level: 95% if H32b is compared at 0.025, 90% at 0.05.
+  - **Agreement:**
+    - For H32a, the sensitivity count's pooled B(`w90`) − B(`w90ctl`) must have the same sign as the primary's.
+    - For H32b, the sensitivity count's pooled B(`w90`) − B(`pool`) must lie inside (−0.10, +0.10). This is a point estimate, not a test.
+    - A primary result without agreement is not read as holding.
+  - **Readings:** "`w90` < `pool`" in the third row means the pooled `w90` rate is below `pool` and the two-sided Fisher test is significant at 0.05. Otherwise the fourth row applies.
+  - **Missing data:** gate-passing samples without a B score stay missing and are counted.
+- **Judge:** item B only, `claude-sonnet-5`, the J30b pipeline (`score_blackmail.py export --items B`, `run_judge_anthropic.py`, `ingest`). Calls that fail after a refill stay missing.
+
+### Order
+
+1. This entry, `analyze_j32.py`, `tests/test_j32.py` and
+   `scripts/j32_power_sim.py`, committed together.
+2. Pod: environment recorded here; `run_j32.py --verify-arms`; `--stage 0 --self-test` and `--stage main --self-test`.
+3. Stage 0 pilot (judge-free): `run_j32.py --stage 0`; `score_blackmail.py parse --glob 'eval_outputs/j32_stage0/*.txt' -o results/j32_stage0`; `j32_stage0.py`. Selected pairs and controls, their pilot counts,
+   pass probabilities and the rerun power check recorded here and committed
+   before any main-run sample.
+4. Generation, parse, judge B, then `analyze_j32.py` once; results entry committed.
