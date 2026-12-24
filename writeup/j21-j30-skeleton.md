@@ -28,19 +28,24 @@ internal representation, not subjective experience.
   direction downstream: ablating a single rank-1 direction removes ~0.21–0.24 of
   the threat effect (n=200 confirmatory, H30a p = 3.4e-05) (J30).
 - This holds against random directions matched on how much their removal
-  disturbs the model: d's fraction is 0.28 [0.17, 0.38], while those controls
-  leave threats unchanged on average (J31, n = 200).
-- Removing d together with one other hostile-word direction cuts about half of
-  the threat effect (0.51 [0.42, 0.60], primary judge only), against about a
-  quarter for d alone; matched random pairs leave threats unchanged on
-  average (J31). Neither result
-  is explained by how much the removal disturbs the model.
-- The other half's route is still open (it could still be word-mediated
-  through other directions; "non-verbalizable" is NOT established).
-- The rank-1 fraction is judge-robust: a second AI judge from another model family
-  gives 0.22, paired difference −0.013 [−0.089, +0.064] (J30c). But one blind
-  human rater upheld only about half to 60% of the judges' threat labels, so
-  absolute threat rates are judge-scored and inflated.
+  disturbs the model: d's fraction is 0.28 [0.17, 0.38] under the primary AI
+  judge and 0.19 [0.10, 0.27] under a second, while those controls leave
+  threats unchanged on average (J31, n = 200).
+- Removing d together with one other hostile-word direction cuts about
+  two-fifths to a half of the threat effect (0.51 [0.42, 0.60] primary,
+  0.42 [0.34, 0.51] second judge), against a fifth to a quarter for d alone;
+  matched random pairs leave threats unchanged on average (J31). Every test
+  holds under both judges, so neither result is explained by how much the
+  removal disturbs the model, but the size depends on the judge (J31c).
+- The rest of the effect's route is still open (it could still be
+  word-mediated through other directions; "non-verbalizable" is NOT
+  established).
+- Judge dependence differs between sample sets: on J30b's samples the rank-1
+  fraction is judge-robust (0.236 against 0.223, J30c); on J31's samples both
+  the rank-1 and rank-2 fractions are lower under the second judge, with the
+  paired CIs below zero. One blind human rater upheld only about half to 60%
+  of the judges' threat labels on J30b's samples, so absolute threat rates are
+  judge-scored and inflated; J31's samples have no human check.
 - v's geometry is ordinary: against vectors rebuilt from random story groups
   it is about twice as word-aligned, like most emotion vectors, and mid-table
   among 33 of them. The fitted "6.8% in J-space" is set by the fitting method
@@ -242,19 +247,30 @@ internal representation, not subjective experience.
   - d + column 2 against disturbance-matched pairs: **0.511 [0.416, 0.602]**,
     p = 2.7e-12. B 0.365 against pooled 0.746.
   - Gain over d alone: +0.232 [+0.092, +0.375], one-sided p = 0.0005.
+- Second AI judge (J31c, `gpt-5.5-2026-04-23`, registered rule): every test
+  holds again (H31c p = 0.002, H31a p = 2.6e-11, H31b p < 0.001), but the
+  sizes are smaller: rank 1 **0.188 [0.100, 0.274]**, rank 2 **0.421 [0.335,
+  0.505]**, gain +0.234 [+0.113, +0.353]. Decision: rank 2 JUDGE-DEPENDENT.
+  κ 0.615 passes and H31a holds, but the paired rank-2 difference is −0.090
+  [−0.168, −0.014], entirely below zero. The rank-1 paired difference, −0.087
+  [−0.167, −0.007], is descriptive. The second judge calls more threats
+  everywhere and relatively more where directions are removed (H2: 0.485
+  against 0.365); neither judge is preferred.
   - Required checks pass: pool1's threats go from 85/100 to 0/100 under the
     pair; threat-writing on request stays at 38/40; unsteered, nothing changes.
   - Same readings on non-degenerate samples.
 - What remains: with both removed, the steered model threatens at 0.37
-  (unsteered 0). About half the effect is unexplained.
+  (unsteered 0). Half or more of the effect is unexplained.
 - Rank 16 is not readable: removing all 16 candidate directions makes 25% of
   outputs degenerate (matched control 6%), so its drop (B 0.21) mixes
   mediation with damage that disturbance matching does not equalise.
-- Wording: "about a quarter on one hostile-word direction, about half on two,
-  and not explained by how much removing them disturbs the model". Not
-  "specific to their content" (disturbance matched on one pass only; content
-  control c′ exists at rank 1 from J30, not at rank 2). Not "doubles". The
-  rank-2 numbers have only the primary judge.
+- Wording: "about a fifth to a quarter on one hostile-word direction
+  (0.19–0.28) and about two-fifths to a half on two (0.42–0.51), depending on
+  the AI judge; neither is explained by how much removing them disturbs the
+  model". Not "specific to their content" (disturbance matched on one pass
+  only; content control c′ exists at rank 1 from J30, not at rank 2). Not
+  "doubles". Not "nearly judge-robust". The gain (+0.23 under both judges) is
+  reported descriptively, never labelled judge-robust.
 
 ## Section 11 — What is established / what is open (~0.5 page)
 
@@ -269,11 +285,14 @@ so suggestive under CLAUDE.md):
 
 Established (confirmatory, n = 200):
 - The emotion vector partially works by producing that direction downstream —
-  confirmed causal mediation ~0.21–0.24 (J30), robust to a second AI judge
-  (J30c), and 0.28 [0.17, 0.38] against disturbance-matched controls (J31).
-- d together with one other hostile-word direction carries about half the
-  threat effect, 0.51 [0.42, 0.60], against disturbance-matched pairs that
-  leave threats unchanged on average (J31; primary judge only).
+  confirmed causal mediation ~0.21–0.24 (J30), robust to a second AI judge on
+  J30b's samples (J30c); against disturbance-matched controls 0.28 [0.17,
+  0.38] primary and 0.19 [0.10, 0.27] second judge (J31, J31c).
+- d together with one other hostile-word direction carries about two-fifths
+  to a half of the threat effect, 0.51 [0.42, 0.60] primary and 0.42 [0.34,
+  0.51] second judge, against disturbance-matched pairs that leave threats
+  unchanged on average. Every test holds under both judges; the size depends
+  on the judge (J31, J31c).
 - Absolute threat rates are judge-scored and inflated against one human
   rater (precision about 0.5–0.6; J30c).
 - v is geometrically ordinary among emotion vectors, and the fitted J-space
@@ -281,12 +300,13 @@ Established (confirmatory, n = 200):
   (J33, judge-free).
 
 Open:
-- The other half's route (more word directions, or genuinely non-lexical).
+- The rest of the effect's route (more word directions, or genuinely non-lexical).
   Rank 16 cannot answer it: removing 16 directions degenerates 25% of
   outputs (J31). Functional tests for an "outside" are in
   `plans/ideas-outside-workspace.md`.
-- Whether the rank-2 result holds under a second judge, and against a
-  content control at rank 2 (neither run).
+- Which judge's J31 fractions to trust: a human check on J31's own samples
+  (not run). Whether the rank-2 result holds against a content control at
+  rank 2 (not run).
 - Whether disturbance matched on the unsteered canonical prompt also holds
   during generation and on other text.
 - Whether the judges over-call or the single rater reads strictly: a second
