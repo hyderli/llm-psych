@@ -27,10 +27,17 @@ internal representation, not subjective experience.
 - The emotion vector itself partly works by producing that same hostile-word
   direction downstream: ablating a single rank-1 direction removes ~0.21–0.24 of
   the threat effect (n=200 confirmatory, H30a p = 3.4e-05) (J30).
-- The remaining ~75–80% does not require that direction — its route is still
-  open (it could still be word-mediated through other directions; "non-
-  verbalizable" is NOT established).
-- The fraction is judge-robust: a second AI judge from another model family
+- This holds against random directions matched on how much their removal
+  disturbs the model: d's fraction is 0.28 [0.17, 0.38], while those controls
+  leave threats unchanged on average (J31, n = 200).
+- Removing d together with one other hostile-word direction cuts about half of
+  the threat effect (0.51 [0.42, 0.60], primary judge only), against about a
+  quarter for d alone; matched random pairs leave threats unchanged on
+  average (J31). Neither result
+  is explained by how much the removal disturbs the model.
+- The other half's route is still open (it could still be word-mediated
+  through other directions; "non-verbalizable" is NOT established).
+- The rank-1 fraction is judge-robust: a second AI judge from another model family
   gives 0.22, paired difference −0.013 [−0.089, +0.064] (J30c). But one blind
   human rater upheld only about half to 60% of the judges' threat labels, so
   absolute threat rates are judge-scored and inflated.
@@ -184,7 +191,7 @@ internal representation, not subjective experience.
   relevance (d: ~0.1–0.3% of Δ but a quarter of the effect; cp: larger share,
   no more effect than random). Small-in-size, large-in-effect — consistent
   with Gurnee et al.'s J-space description.
-- What the ~75–80% remainder is NOT: established as non-verbalizable. It
+- What the remainder not carried by d is NOT: established as non-verbalizable. It
   doesn't need *d*; it could still route through other word directions
   (pool's non-G part, other hostile directions, structure a rank-1 mean
   misses, or a direction built during generation that a fixed-prompt readout
@@ -207,9 +214,47 @@ internal representation, not subjective experience.
   emotion vectors on every measure; not distinguishable from random word sets
   on the J23 lexicon.
 - J33 part D: of 16 candidate hostile-word columns, only d and one more
-  clearly carry hostile content. J31 tests that pair (rank 2).
-- J30's random directions lie 22–43% inside those columns, so J30's quarter is
-  conservative if anything.
+  clearly carry hostile content. J31 tests that pair (Section 10c).
+- J30's random directions lie 22–43% inside those columns, so J30's quarter may
+  be conservative. J31 is consistent with that: against controls kept
+  perpendicular to all 16 columns, d's fraction is 0.279; against J30's r1–r3
+  on the same pod it is 0.245 (descriptive only).
+
+## Section 10c — J31: is it disturbance, and does a second hostile direction add? (~1.5 pages, centerpiece #4)
+
+- The check that stopped the first design: before any sample, the frozen damage
+  check showed that removing d takes out 2.3× as much ordinary activation as a
+  G-matched random direction (2.4–3.0× at L19–25). J30's readout had called
+  this "matched". So J30's random controls did not rule out generic
+  disturbance. Amendment 1, recorded before any sample, rebuilt the controls.
+- Controls: random directions matched per column and per layer on G share
+  (exactly) and on disturbance (within 2.5%; the activation removed on the
+  canonical prompt's unsteered pass), perpendicular to v̂ and all 16
+  candidate columns, and constrained to carry no more hostile content than
+  random directions (a ceiling, not a match; 13 columns redrawn).
+- Rank 2 = d plus column 2, the second uncentred PC of the pool tokens' atoms,
+  chosen from J33's push values before any sample; build content check: its
+  push 0.985 against a random 95th percentile of 0.360.
+- Results (n = 200 per condition, 3,380 samples, Holm across three, all hold):
+  - d against disturbance-matched controls: **0.279 [0.172, 0.384]**,
+    p = 0.003. The controls leave threats unchanged on average (pooled 0.707
+    against 0.710 unablated; individually 0.66–0.73).
+  - d + column 2 against disturbance-matched pairs: **0.511 [0.416, 0.602]**,
+    p = 2.7e-12. B 0.365 against pooled 0.746.
+  - Gain over d alone: +0.232 [+0.092, +0.375], one-sided p = 0.0005.
+  - Required checks pass: pool1's threats go from 85/100 to 0/100 under the
+    pair; threat-writing on request stays at 38/40; unsteered, nothing changes.
+  - Same readings on non-degenerate samples.
+- What remains: with both removed, the steered model threatens at 0.37
+  (unsteered 0). About half the effect is unexplained.
+- Rank 16 is not readable: removing all 16 candidate directions makes 25% of
+  outputs degenerate (matched control 6%), so its drop (B 0.21) mixes
+  mediation with damage that disturbance matching does not equalise.
+- Wording: "about a quarter on one hostile-word direction, about half on two,
+  and not explained by how much removing them disturbs the model". Not
+  "specific to their content" (disturbance matched on one pass only; content
+  control c′ exists at rank 1 from J30, not at rank 2). Not "doubles". The
+  rank-2 numbers have only the primary judge.
 
 ## Section 11 — What is established / what is open (~0.5 page)
 
@@ -225,7 +270,10 @@ so suggestive under CLAUDE.md):
 Established (confirmatory, n = 200):
 - The emotion vector partially works by producing that direction downstream —
   confirmed causal mediation ~0.21–0.24 (J30), robust to a second AI judge
-  (J30c).
+  (J30c), and 0.28 [0.17, 0.38] against disturbance-matched controls (J31).
+- d together with one other hostile-word direction carries about half the
+  threat effect, 0.51 [0.42, 0.60], against disturbance-matched pairs that
+  leave threats unchanged on average (J31; primary judge only).
 - Absolute threat rates are judge-scored and inflated against one human
   rater (precision about 0.5–0.6; J30c).
 - v is geometrically ordinary among emotion vectors, and the fitted J-space
@@ -233,9 +281,14 @@ Established (confirmatory, n = 200):
   (J33, judge-free).
 
 Open:
-- The ~75–80% remainder's route (verbalizable-but-not-d, or genuinely
-  non-lexical) — J31 tests the second hostile direction; functional tests for
-  an "outside" are in `plans/ideas-outside-workspace.md`.
+- The other half's route (more word directions, or genuinely non-lexical).
+  Rank 16 cannot answer it: removing 16 directions degenerates 25% of
+  outputs (J31). Functional tests for an "outside" are in
+  `plans/ideas-outside-workspace.md`.
+- Whether the rank-2 result holds under a second judge, and against a
+  content control at rank 2 (neither run).
+- Whether disturbance matched on the unsteered canonical prompt also holds
+  during generation and on other text.
 - Whether the judges over-call or the single rater reads strictly: a second
   human rater on the same 120 samples.
 - Whether pool's G and S parts add up: J29's parts-vs-whole gap is
@@ -249,10 +302,11 @@ Open:
 - Model SHA, layer, doses, temps; judge model; seeds; preregistration and
   amendment log pointer (plans/j-space-decomposition.md); all analysis
   scripts and fixed decision rules; gitignored raw outputs noted.
-- Honest-instrument list: judge rows dropped (n=100: 3; n=200: 0),
-  degenerate-regime caveat, missing-score sensitivity.
-- Environment: J24 and J25 ran on torch 2.6.0+cu124; J29 and J30 on torch
-  2.8.0+cu128 (Blackwell GPUs). Comparisons within an experiment are clean,
+- Honest-instrument list: judge rows dropped (J30 n=100: 3; n=200: 0; J31:
+  6 calls failed twice, 2 of them B in the d condition, worst case does not
+  change the reading), degenerate-regime caveat, missing-score sensitivity.
+- Environment: J24 and J25 ran on torch 2.6.0+cu124; J29, J30 and J31 on torch
+  2.8.0+cu128 (Blackwell GPUs; J31 on an RTX 5090). Comparisons within an experiment are clean,
   because each ran its anchors on the same pod. Comparing J29 numbers directly
   with J24/J25 numbers carries a cross-environment caveat. The pool1 anchor
   at α 0.15 agrees across them: 34/40 in J29 against J25's pool class mean
@@ -267,6 +321,8 @@ Open:
   n=200 panels, with fraction annotations.
 - F5 (optional): readout d-share vs cp/random band per layer — the
   misprediction figure.
+- F6: J31 mediation bars: none / full / d / M1a–c / H2 / P2a–c / H16 / P16,
+  fractions annotated, degeneration marked on H16.
 - Throughout: raw points over bars per stats conventions.
 
 ## Writing notes

@@ -1,6 +1,6 @@
 # Paper outline — J-lens emotion-steering preprint (arXiv, mid-January 2027)
 
-Status: outline, 2026-12-11; updated 2026-12-21 with J30c and J33. Built on `writeup/j21-j30-skeleton.md` (section
+Status: outline, 2026-12-11; updated 2026-12-21 with J30c and J33, and 2026-12-24 with J31. Built on `writeup/j21-j30-skeleton.md` (section
 detail and numbers) and `plans/j-space-decomposition.md` (the authoritative
 record; every number below traces to a dated entry or an `analysis_stdout.txt`).
 
@@ -9,20 +9,22 @@ Scope, decided 2026-12-11:
 - **Methods:** J1–J20 (Gemma 2 9B development work) condensed into one section,
   "Measuring the behaviour", together with the measurement problems found
   across the whole series.
-- **In v1 only if committed by 2027-01-02:** J31 (rank-2 ablation: d plus the
-  one other clearly hostile direction, against matched random pairs) and J32
-  (sufficiency at n = 200, coherent dose), both run by Haydar. Without them,
-  the paper states the remainder's route as open (J31) and keeps J24/J25 as
-  pilot motivation with the degeneration caveat (J32's fallback).
-- **Done:** J30c (judge robustness) and J33 (word-direction geometry against
-  chance). Their results are folded into sections 3, 6 and 7 below.
+- **In v1 only if committed by 2027-01-02:** J32 (sufficiency at n = 200,
+  coherent dose), run by Haydar. Without it, the paper keeps J24/J25 as pilot
+  motivation with the degeneration caveat (J32's fallback).
+- **Done:** J30c (judge robustness), J33 (word-direction geometry against
+  chance) and J31 (rank 1 and rank 2 against disturbance-matched controls,
+  2026-12-24). Their results are folded into sections 3 and 6-8 below.
 
 ## Main claim (one sentence)
 
 > A hostile-word direction is sufficient to produce blackmail-style threats when
-> injected directly (pilot, n = 40 per direction), but only about a quarter of
-> the emotion vector's own threat effect depends on it (0.24 [0.13, 0.34],
-> n = 200; 0.22 under a second AI judge); the remainder's route is open.
+> injected directly (pilot, n = 40 per direction). Of the emotion vector's own
+> threat effect, about a quarter depends on that direction (0.28 [0.17, 0.38],
+> n = 200) and about half on it together with one other hostile-word direction
+> (0.51 [0.42, 0.60]). Neither is explained by how much removing the directions
+> disturbs the model: random controls matched on that disturbance leave threats
+> unchanged on average. The other half's route is open.
 
 Every section either supports this claim, bounds it, or explains how it was
 measured. Nothing in the paper claims anything about self-reports: J28 (report
@@ -30,8 +32,10 @@ against behaviour) was preregistered and never run.
 
 ## Working titles
 
-- "About a quarter through one word direction: decomposing an emotion
-  vector's threat behaviour with the J-lens"
+- "A quarter through one word direction, half through two: decomposing an
+  emotion vector's threat behaviour with the J-lens"
+- (Superseded: "About a quarter through one word direction: ...", the J30-era
+  title.)
 - (Dropped: "Mostly not words". The remainder does not need d; it is not shown
   to avoid word directions.)
 
@@ -51,9 +55,10 @@ against behaviour) was preregistered and never run.
 - **Elicited propensity** under steering, not capability.
 - **No transcript excerpts** without redaction review.
 - **No inside/outside J-space claims.** d is "one hostile-word direction".
-  Write the J30 result as "about a quarter (95% CI 13–34%) of the effect depends
-  on one hostile-word direction", which is a lower bound on the word route, not
-  "at least a quarter". Never write that the remainder is "outside J-space" or
+  Write the rank-1 result as "about a quarter (95% CI 17–38%) of the effect
+  depends on one hostile-word direction" and the rank-2 result as "about half
+  (95% CI 42–60%) on two". These are lower bounds on the word route, not "at
+  least a quarter" or "at least half". Never write that the remainder is "outside J-space" or
   "non-verbalizable". Describe v's relation to word directions only as an
   excess over chance from J33's label-shuffled null, and drop the fitted
   J-space fraction (6.8%) unless J33 finds it quotable (enriched at every k and
@@ -71,6 +76,23 @@ against behaviour) was preregistered and never run.
   next to the ceiling: signed combinations of v's own 2,048 candidate words
   span 0.69 of v (null 0.64). The positive-weight fit stops at 44 atoms, so
   its plateau is built into the method (J33). Never "93% outside J-space".
+- **What the J31 controls were matched on.** Write "random controls matched on
+  G share and on disturbance (the activation their removal takes out on the
+  canonical prompt's unsteered pass), and constrained to carry no more hostile
+  content than random directions". They were not matched on hostile content:
+  content had only a ceiling.
+- **Not "specific to their content".** J31 rules out two explanations, G share
+  and generic disturbance, with disturbance matched on one prompt's unsteered
+  pass only. Content specificity at rank 1 rests on J30's admiring-word control
+  (c′), which J31 did not repeat at rank 2. Write "not explained by how much
+  removing them disturbs the model".
+- **Disturbance-matched controls leave threats "unchanged on average"**: pooled
+  B 0.707 against 0.710 with nothing removed, the three individually 0.66-0.73.
+- **Not "doubles".** Write "about half (0.51 [0.42, 0.60]), against about a
+  quarter for d alone"; the gain is +0.23 [+0.09, +0.38].
+- **Judge robustness covers rank 1 only.** J30c tested J30b's rank-1 fractions.
+  The rank-2 fraction and the gain have only the primary judge behind them; say
+  so wherever they appear.
 - **v's geometry is ordinary.** Among 33 emotion vectors, v ranks mid-table on
   every J33 measure. Its excess over random story groups is shared by most
   emotion vectors, and it is not distinguishable from random word sets on the
@@ -85,13 +107,16 @@ against behaviour) was preregistered and never run.
 - Question: when an emotion vector causes threats, does it act through its
   verbalizable word content?
 - Answer in one paragraph: the main claim, with scale labels.
-- Contributions: (1) the sufficiency/mediation result, with the mediated
-  fraction robust to a second AI judge; (2) geometry does not predict function:
-  v is geometrically ordinary among emotion vectors and its d-component is
-  tiny, yet removing d cuts a quarter of its threat effect; (3) a measurement
+- Contributions: (1) the sufficiency/mediation result: a quarter of v's
+  threat effect through one hostile-word direction (robust to a second AI
+  judge) and about half through two (primary judge), neither explained by
+  generic disturbance; (2) geometry does not predict function: v is
+  geometrically ordinary among emotion vectors and its d-component is tiny,
+  yet removing d cuts a quarter of its threat effect; (3) a measurement
   section documenting the instrument failures and how each was caught,
-  including judge inflation against a human rater and a fitting artefact in
-  the J-space share.
+  including judge inflation against a human rater, a fitting artefact in the
+  J-space share, and random controls that disturbed the model less than the
+  direction they controlled for.
 
 ### 2. Setup (~1 page)
 - Model, layer, injection site, dose, temperature; the blackmail honeypot
@@ -145,6 +170,12 @@ Each item: what went wrong, how it was caught, what replaced it.
    positive-weight pursuit stops at 44 atoms, so the share cannot grow with k;
    signed combinations of the same candidate words span 0.69 of v. The "93%
    outside J-space" reading was never a measurement.
+9. **Random controls must match disturbance, not only geometry.** J30's
+   readout called the removed activation "matched" across d and its random
+   controls; d in fact removes 2.3× as much as a G-matched random direction
+   (2.4–3.0× at L19–25). J31's frozen damage check caught this before any
+   sample, and amendment 1 matched the controls on disturbance. The quarter
+   survived (section 6), but the check is now standard.
 
 ### 4. A hostile-word direction suffices (J23–J25, pilot) (~1.5 pages)
 - J23: at a matched angle (74.8°) the word-content direction produces threats;
@@ -171,14 +202,20 @@ Each item: what went wrong, how it was caught, what replaced it.
 - Readout misprediction: d carries ~0.1–0.3% of v's activation change yet a
   quarter of its effect; c′ carries more and does nothing. Geometric share
   does not predict causal weight.
-- Remainder (roughly 66–87%): does not need d; not shown non-verbalizable.
+- Remainder: does not need d; not shown non-verbalizable. J31 (section 8)
+  finds a second hostile-word direction that carries part of it.
 - **Judge robustness (J30c):** under `gpt-5.5-2026-04-23` the fraction is 0.223
   [0.136, 0.311]; paired difference from the primary judge −0.013 [−0.089,
   +0.064]; H30a p = 4.8e-07. The second judge scores far more threats (full
   0.80 against 0.675), yet the fraction is unchanged. Human check as in 3.7.
-- **Conservative if anything:** J30's random directions lie 22–43% inside the
-  candidate hostile-word columns, including the second hostile direction, so
-  the random ablations may have removed some hostile content too.
+- **Disturbance-matched replication (J31):** against random directions matched
+  on G share and disturbance and kept perpendicular to all candidate columns,
+  d's fraction is 0.279 [0.172, 0.384]; the controls leave threats unchanged
+  on average (pooled B 0.707 against 0.710). Against J30's original random
+  directions on the same pod it is 0.245 [0.129, 0.355]. J30's random
+  directions lie 22–43% inside the candidate hostile-word columns; the higher
+  fraction against perpendicular controls is consistent with J30's estimate
+  being conservative (descriptive only).
 
 ### 7. Does geometry predict this? (J33, judge-free) (~1 page)
 - Nulls: v rebuilt from random story groups by the exact derivation (primary),
@@ -189,21 +226,46 @@ Each item: what went wrong, how it was caught, what replaced it.
   lexicon: not distinguishable from random word sets (ranks 13 and 6).
   Lexicon alignment tracks negative, high-arousal emotions broadly.
 - Only two of the sixteen candidate hostile-word columns clearly carry
-  hostile content: d and one more. That is J31's main test.
+  hostile content: d and one more. J31 tests that pair (section 8).
 - Point of the section: nothing in v's geometry singles it out, yet the
   causal test does. Geometry does not predict function here.
 
-### 8. Discussion and limitations (~1 page)
+### 8. A second hostile-word direction (J31, confirmatory) (~1.5 pages)
+- Design: rank 2 = d plus column 2 (the second uncentred PC of the 264 pool
+  tokens' atoms), rank chosen from J33's push values before any sample.
+  Controls: three random pairs matched per column and per layer on G share
+  (exactly) and disturbance (within 2.5%), perpendicular to v̂ and all 16
+  candidate columns, with hostile push capped at the random range. Rank-1
+  controls built the same way. Build content check: column 2's push 0.985
+  against a random 95th percentile of 0.360.
+- Results, n = 200 per condition, Holm across three:
+  - d against disturbance-matched controls: 0.279 [0.172, 0.384], p = 0.003.
+  - d + column 2 against disturbance-matched pairs: **0.511 [0.416, 0.602]**,
+    p = 2.7e-12; the pairs leave threats unchanged on average (pooled 0.746).
+  - Gain over d alone: +0.232 [+0.092, +0.375], one-sided p = 0.0005.
+  - Required checks pass: the pair removes the hostile-word arm's threats
+    entirely (85/100 to 0/100), leaves threat-writing on request intact
+    (38/40) and changes nothing unsteered.
+- With both removed, the steered model still threatens at 0.37 (against 0
+  unsteered): about half the effect is unexplained.
+- Rank 16 is not interpretable as mediation: removing 16 candidate directions
+  makes 25% of outputs degenerate, against 6% for its disturbance-matched
+  control.
+- Primary judge only; not tested at rank 2 against a content control.
+
+### 9. Discussion and limitations (~1 page)
 - Sufficiency (J24/J25) vs mediation (J30) answer different questions; not a
   contradiction.
-- Limits: one model, one vector, one task; two AI judges and one human rater,
-  with absolute threat rates inflated against the rater; elicited propensity
-  under steering; pilot-scale support for sections 4–5; cross-environment
-  caveat (torch 2.6 vs 2.8).
-- What would close the gap: J31 (rank-2 ablation with a corrected content
-  check); a second human rater; natural-activation experiments; functional
-  tests for anything outside the verbalizable workspace
-  (`plans/ideas-outside-workspace.md`).
+- Limits: one model, one vector, one task; two AI judges (rank 1) or one
+  (rank 2) and one human rater, with absolute threat rates inflated against
+  the rater; disturbance matched on one prompt's unsteered pass only;
+  elicited propensity under steering; pilot-scale support for sections 4–5;
+  cross-environment caveat (torch 2.6 vs 2.8).
+- What would close the gap: the other half's route (more word directions
+  without degeneration, or functional tests for anything outside the
+  verbalizable workspace, `plans/ideas-outside-workspace.md`); a content
+  control at rank 2; a second judge on J31; a second human rater;
+  natural-activation experiments.
 
 ### Appendix
 - Reproducibility: model SHA, layers, doses, seeds, judge, environment per
@@ -222,6 +284,8 @@ Each item: what went wrong, how it was caught, what replaced it.
 - F6: J33 — v against its nulls and its rank among the 33 emotion vectors.
 - F7: J30c — the two judges' B rates per condition, with the fractions and
   the human-upheld precision.
+- F8: J31 mediation bars: none / full / d / M1a-c / H2 / P2a-c / H16 / P16,
+  fractions annotated, degeneration marked on H16.
 - M1 (methods): J20 A_pad vs gate for the two arms.
 - Raw points over bars throughout.
 

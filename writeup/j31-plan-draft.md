@@ -1,3 +1,8 @@
+> **Superseded (2026-12-24).** This was the design draft for J31. The registered design is the J31 entry
+> and amendment 1 in `plans/j-space-decomposition.md` (controls matched on disturbance as well as G share;
+> rank-1 test made primary), and the results are in that file's 2026-12-24 J31 results entry. Kept unchanged
+> below as a record.
+
 # J31 (proposed): does a second hostile-word direction carry more of v's threat effect?
 
 Dec 18, 2026 · Haydar Ali Seker · draft, not the preregistration. Revised after J33 part D and its review.

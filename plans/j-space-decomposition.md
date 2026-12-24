@@ -7669,11 +7669,16 @@ That is about 18 GPU-hours, and about $22-32 of judging.
 - **Degeneration elsewhere:** c10 (H₂) 0.080 against P2's 0.025, 0.070 and 0.025, and c02's 0.025. It is slightly higher but within the controls' range. The non-degenerate sensitivity gives the same reading.
 
 **What J31 establishes:**
-1. J30's "about a quarter" is specific to d's content. It is not a by-product of d being a high-variance direction: the quarter holds at 0.28 [0.17, 0.38] against controls matched on G share, disturbance and hostile content.
-2. Adding the one other direction J33 found carrying hostile content (H column 2) doubles the share. About half of v's threat effect, 0.51 [0.42, 0.60], depends on these two hostile-word directions together, against disturbance-matched pairs that do nothing.
+1. J30's "about a quarter" is not a by-product of d being a high-variance direction. It holds at 0.28 [0.17, 0.38] against controls matched on G share and on disturbance, and constrained to carry no more hostile content than random directions (a ceiling, not a match). Those controls leave threats unchanged on average: pooled 0.707 against 0.710, individually 0.66-0.73.
+2. Adding the one other direction J33 found carrying hostile content (H column 2) raises the share to about half, 0.51 [0.42, 0.60], against about a quarter for d alone (gain +0.23 [+0.09, +0.38]). Disturbance-matched pairs leave threats unchanged on average.
 3. About half remains: with both removed, v still produces threats at 0.37 against 0 unsteered.
 
 **What it does not establish:**
 - Whether the remaining half runs through other word content (rank 16 is confounded by degeneration) or outside the verbalizable directions.
-- One model, one vector, one layer band, one judge. Absolute B rates are inflated against a human rater (J30c), and the fractions are ratios; J30c found them judge-robust, but J31 used only the primary judge.
-- Damage was matched on one prompt's unsteered pass only.
+- Content specificity. J31 rules out two explanations, G share and generic disturbance, and disturbance was matched on one prompt's unsteered pass only. Content specificity at rank 1 rests on J30's admiring-word control (c′), which was not repeated at rank 2.
+- One model, one vector, one layer band, one judge. Absolute B rates are inflated against a human rater (J30c). J30c's judge robustness covers J30b's rank-1 fractions only; the rank-2 fraction and the gain have only the primary judge behind them.
+
+*Wording corrected 2026-12-24, after the commit of this entry and before any write-up used it; no number changed:*
+- the controls were matched on G share and disturbance, with only a ceiling on hostile content;
+- "specific to d's content" and "doubles" were withdrawn;
+- judge robustness is limited to rank 1.

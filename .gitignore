@@ -71,3 +71,5 @@ Claude outputs/
 
 # Raw eval transcripts (may contain harmful content by design; never commit)
 eval_outputs/
+# inspect eval logs (raw transcripts, incl. blackmail text by design)
+emotion_steering/logs/
