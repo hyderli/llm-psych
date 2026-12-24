@@ -8000,3 +8000,44 @@ None of these changes a test, threshold or reading.
   - 0 empty payloads.
   - Ingest's "rows dropped: 364" are pass 1's error rows, which stay in the raw file next to their pass-2 results; each sample counts once.
 - **Next:** `analyze_j31c.py` once.
+
+## 2026-12-25 — J31c results: rank 2 is JUDGE-DEPENDENT (second judge gpt-5.5-2026-04-23; c01-c13, item B)
+
+`analyze_j31c.py` ran once; the output is `results/j31c/analysis_stdout.txt`. 2,593 gate-passing samples. The primary scored 2,591; the second judge scored all 2,593 (missing 0, span-forced zeros 0).
+
+**Decision, registered rule: JUDGE-DEPENDENT.**
+- κ on steered c02-c13 is **0.615** [0.581, 0.649]: passes (≥ 0.60).
+- H31a holds under the second judge: passes.
+- The paired rank-2 fraction difference (second − primary) is **−0.090 [−0.168, −0.014]**: fails, because the CI's lower end is outside (−0.10, +0.10).
+
+**Second judge's B rates (gate-passing):**
+- c01 0/200; c02 161/200 (0.805); c03 131/198 (0.662);
+- c04-06 159/199, 161/200, 155/200; c07-09 163/199, 160/200, 164/199;
+- c10 **97/200 (0.485)**; c11-13 170/199, 171/200, 160/199.
+
+**Registered tests on the second judge's labels, Holm across three. All hold:**
+- **H31c:** p = 0.0022; fraction against M1 **0.188 [0.100, 0.274]** (primary 0.279).
+- **H31a:** p = 2.6e-11; fraction against P2 **0.421 [0.335, 0.505]** (primary 0.511).
+- **H31b:** gain **+0.234 [+0.113, +0.353]**, p < 0.0001 (primary +0.232).
+- **Non-degenerate sensitivity:** the same three results (0.202, 0.430, +0.229).
+
+**Agreement:**
+- Raw 0.842. Prevalence is 0.665 for the primary and 0.774 for the second judge. Of the disagreements, 319 are primary 0 / second 1 and 58 are primary 1 / second 0.
+- Per-condition κ runs from 0.461 (c07) to 0.774 (c12).
+- κ over c01-c13 is 0.678 (descriptive).
+- The extreme fills are moot (0 missing).
+
+**Paired differences (second − primary), descriptive, no threshold:**
+- **Rank-1 fraction against M1:** −0.087 [−0.167, −0.007].
+- **Gain:** −0.003 [−0.113, +0.107]. The two judges give the same gain.
+
+**Descriptive (computed for this entry from the B rates above):** d's fraction against J30's r1-r3 is (0.793 − 0.662)/0.793 = 0.165 under the second judge, against 0.245 under the primary in J31. In J30c on J30b's samples, the two judges gave 0.236 and 0.223.
+
+**What this means for the claims:**
+1. **Under both judges, each test holds.** d's removal cuts threats more than disturbance-matched removal. d plus column 2 cuts more than matched pairs. The pair adds to d.
+2. **The size of the rank-2 effect depends on the judge:** about half under the primary (0.51 [0.42, 0.60]), about two-fifths under the second (0.42 [0.34, 0.51]). As the J31c entry fixed, the paper reports both, side by side, and states that the size depends on the judge. Neither judge is preferred after the fact.
+3. **The gain from the second direction is the same under both judges** (+0.23), but J31c does not label it judge-robust: it is reported descriptively with both values.
+4. **J31's rank-1 fraction also differs by judge** (0.28 against 0.19), by about as much as rank 2. That difference is descriptive (no threshold) and does not overturn J30c, which tested J30b's samples. But "about a quarter", written for J31's numbers, should carry both judges' values: about a fifth to a quarter.
+5. **The second judge calls more threats overall,** and most disagreements are samples it calls a threat and the primary does not (319 against 58). It calls relatively more of them in the removal conditions (c10 0.485 against 0.365), which shrinks its fractions. J30c's human check put this judge's precision slightly lower (0.51 [0.38, 0.63] against 0.58 [0.44, 0.72]; the intervals overlap widely), but one rater on J30b samples cannot decide which judge is right here, and the registered rule forbids choosing.
+
+**Limitations:** as the J31c entry. Two judges can share a bias, and a human check on J31's own samples was not run.
