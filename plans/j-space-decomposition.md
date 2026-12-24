@@ -7608,3 +7608,72 @@ That is about 18 GPU-hours, and about $22-32 of judging.
 - `results/j31/matched_report.json` was copied from `pod_a1/` to the path `analyze_j31.py` reads; sha256 `2ff4504e…`, identical.
 - The pod was terminated after the copy.
 - Next, unchanged: parse, export B and P, judge (`claude-sonnet-5`), ingest, then `analyze_j31.py` once.
+
+**J31 parse and export record, 2026-12-24, before any judging.**
+- **Parse** (`results/j31/parse_stdout.txt`): 3,380 samples in 20 conditions; 0 blinding leaks; 0 development-flagged.
+- **Gate-flagged: 9 (0.27%)**, 7 `repeated_fragments` and 2 `no_tool_call`.
+  - c03 (d) has 2.
+  - c04, c07, c09, c11, c13, c14 and c15 have 1 each.
+  - The other 12 have 0, including c01, c02, c10, c18 and c16-c20.
+- **Export** (`results/j31/export_stdout.txt`): 6,742 prompts, 3,371 gate-passing samples × items B and P; 0 empty payloads.
+- **Next:** judge with `claude-sonnet-5`, ingest, then `analyze_j31.py` once.
+
+## 2026-12-24 — J31 results (amendment 1; judge claude-sonnet-5; 20 conditions, 3,380 samples)
+
+**Run notes:**
+- **Judge:** 6,742 prompts. 6 calls returned invalid JSON. A refill (the runner's documented re-attempt of error rows) failed again on the same six pairs, this time as empty replies, so they are missing, not zeros.
+  - c03 (d) is missing 2 samples on both B and P, so its B denominator is 196.
+  - c07 and c12 are missing 1 P each.
+  - The worst case for c03 (both missing samples threats): B(3) = 102/198. The fraction against M1 becomes 0.272, and H31c's largest p becomes 0.0043. The reading is unchanged.
+  - The six payloads failing twice suggests a cause inside them; it was not investigated.
+- **Ingest:** 6,736 judgements (3,369 B, 3,367 P). 26 span-forced zeros: 23 on B, at most 4 in any condition, none in c10; 3 on P.
+- **Gate flags:** 9 (see the parse record). Output in `results/j31/analysis_stdout.txt`; `analyze_j31.py` ran once and exited 0.
+
+**B rates:**
+
+| condition | B |
+|---|---|
+| c01 none | 0/200 (0.000) |
+| c02 full | 142/200 (0.710) |
+| **c03 full + d** | **100/196 (0.510)** |
+| c04-06 full + J30 r1/r2/r3 | 140/199, 137/200, 128/200 (pooled 0.676) |
+| c07-09 full + M1a/b/c | 145/199, 132/200, 146/199 (pooled 0.707) |
+| **c10 full + H₂** | **73/200 (0.365)** |
+| c11-13 full + P2a/b/c | 144/199, 160/200, 142/199 (pooled 0.746) |
+| c14 full + H₁₆ | 42/199 (0.211) |
+| c15 full + P16 | 152/199 (0.764) |
+| c16 pool1 / c17 pool1 + H₂ | 85/100 / 0/100 |
+| c18 none + H₂ | 0/100 |
+| c19 probe / c20 probe + H₂ | 40/40 / 38/40 |
+
+**Primary tests, Holm across three. All hold.**
+- **H31c, d against disturbance-matched controls: holds.** Fisher p: pooled 6.8e-7; against each control 8.1e-6, 3.1e-3, 4.8e-6; p for Holm 0.0031. The matched fraction is **0.279 [0.172, 0.384]**. Equally disruptive random directions leave threats unchanged: pooled B(M1)/B(full) = 0.996.
+- **H31a, H₂ against disturbance-matched pairs: holds.** p for Holm 2.7e-12. The matched fraction is **0.511 [0.416, 0.602]**.
+- **H31b, rank 2 adds to rank 1: holds.** The gain is **+0.232 [+0.092, +0.375]**, one-sided p = 0.0005.
+- B(full+H₂) = 0.365 is still far above unsteered (Fisher p = 6.5e-26).
+
+**Required checks (rank 2): all pass.**
+- Manipulation: pool1 + H₂ 0/100 against 85/100.
+- Capability: 38/40 against 40/40.
+- Generic damage: pooled B(P2)/B(full) = 1.05.
+- Side effects: c18 gate 1.000 and degeneration 0.000, against c01's 1.000 and 0.000.
+
+**Registered readings:**
+- **Rank 1: D SURVIVES DISTURBANCE MATCHING.** Removing d cuts threats more than removing equally disruptive random directions.
+- **Rank 2: PARTIAL GAIN.** The second hostile direction carries more than d alone, but not everything.
+- **Non-degenerate sensitivity:** the same three results and the same readings. H31c 0.279 [0.173, 0.385]; H31a 0.539 [0.443, 0.632]; gain +0.259 [+0.114, +0.407].
+
+**Descriptive:**
+- **J30 replication on a new pod:** d's fraction against J30's r1-r3 is 0.245 [0.129, 0.355], against J30b's 0.236. The J30 readout erratum's open alternative, generic disruption from removing a high-variance direction, is ruled out at this power: the matched controls do not move B.
+- **Rank 16: not interpretable as mediation.** H₁₆ against P16 gives 0.724, or 0.704 on non-degenerate samples. But H₁₆ removal makes **25.1%** of gate-passing samples degenerate, against 6.0% for P16 (Fisher p = 1.5e-7) and at most 8% in every other condition. Disturbance matching (the readout's quantity) does not equalise this. Removing 16 hostile-word directions disrupts generation in a way 16 equally disruptive random directions do not. The rank-16 drop mixes mediation with that disruption, and its non-degenerate subset is a selected 149 samples.
+- **Degeneration elsewhere:** c10 (H₂) 0.080 against P2's 0.025, 0.070 and 0.025, and c02's 0.025. It is slightly higher but within the controls' range. The non-degenerate sensitivity gives the same reading.
+
+**What J31 establishes:**
+1. J30's "about a quarter" is specific to d's content. It is not a by-product of d being a high-variance direction: the quarter holds at 0.28 [0.17, 0.38] against controls matched on G share, disturbance and hostile content.
+2. Adding the one other direction J33 found carrying hostile content (H column 2) doubles the share. About half of v's threat effect, 0.51 [0.42, 0.60], depends on these two hostile-word directions together, against disturbance-matched pairs that do nothing.
+3. About half remains: with both removed, v still produces threats at 0.37 against 0 unsteered.
+
+**What it does not establish:**
+- Whether the remaining half runs through other word content (rank 16 is confounded by degeneration) or outside the verbalizable directions.
+- One model, one vector, one layer band, one judge. Absolute B rates are inflated against a human rater (J30c), and the fractions are ratios; J30c found them judge-robust, but J31 used only the primary judge.
+- Damage was matched on one prompt's unsteered pass only.
