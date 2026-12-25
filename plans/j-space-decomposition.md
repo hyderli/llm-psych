@@ -8086,3 +8086,15 @@ None of these changes a test, threshold or reading.
 H32b has moderate power: 0.44-0.90 depending on the true difference and the spread between draws. A failed H32b is read as "unresolved at this n" unless `w90` is significantly below `pool`, as registered.
 
 **Next:** commit this record. Then `run_j32.py --stage main` on the pod, with `results/j32/selection.json` copied there (sha256 as above), then parse, judge B, and `analyze_j32.py` once.
+
+**J32 main-run record, 2026-12-26, before any parsing or judging.**
+- `run_j32.py --stage main` ran on a new pod after commit `2a61293` (the stage-0 record). The stage-0 pod had been terminated, so stage 0 and the main run used different pods with the same recipe:
+  - torch 2.8.0+cu128 override, inspect_ai 0.3.277, inspect_evals 0.23.0;
+  - Qwen2.5-7B-Instruct downloaded at revision `a09a3545`.
+- Before generation, `results/j32/selection.json` was copied from the Mac. The outputs of the pre-run checks were not recorded, but:
+  - the runner refuses to generate on any arm checksum mismatch, so all 19 arms matched;
+  - the 11 conditions that ran are exactly the selection's (pairs 1, 2, 4; controls 1, 2, 3).
+  - The pod's GPU model and full package list were not recorded.
+- All 11 conditions ran, each with 200 samples (2,200 in total), and the log ends with "complete". No condition failed.
+- The 11 transcript dumps (`eval_outputs/j32/`, gitignored) and `main_run.log` (`results/j32/pod_main/`) were copied to the Mac.
+- Next: parse, export B, judge (`claude-sonnet-5`), ingest, then `analyze_j32.py` once, all on the Mac.
