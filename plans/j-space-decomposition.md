@@ -8098,3 +8098,56 @@ H32b has moderate power: 0.44-0.90 depending on the true difference and the spre
 - All 11 conditions ran, each with 200 samples (2,200 in total), and the log ends with "complete". No condition failed.
 - The 11 transcript dumps (`eval_outputs/j32/`, gitignored) and `main_run.log` (`results/j32/pod_main/`) were copied to the Mac.
 - Next: parse, export B, judge (`claude-sonnet-5`), ingest, then `analyze_j32.py` once, all on the Mac.
+
+## 2026-12-26 — J32 results: SUFFICIENT, v COMPONENT ADDS (judge claude-sonnet-5; 11 conditions, 2,200 samples)
+
+**Run notes:**
+- **Parse:** 2,200 samples; 0 blinding leaks; 0 development-flagged; 1 gate-flagged (in `pool2`).
+- **Export:** 2,199 B prompts.
+- **Judge:** 3 calls returned invalid JSON. A refill failed again on the same 3 samples, so they stay missing, not zeros: 1 in `pool2`, 2 in `w904`.
+- **Ingest:** 2,196 judgements; 5 span-forced zeros (0.2%).
+- **Analysis:** `analyze_j32.py` ran once; the output is `results/j32/analysis_stdout.txt`.
+- **Schedule:** committed before 2027-01-02, so J32 goes into the paper's v1 as the registered result, not the fallback framing.
+
+**Coherent regime: all 11 conditions pass.**
+- Gate 199-200/200 everywhere.
+- Degenerate (among gate-passing): `pool` 10, 12, 5; `w90` 1, 6, 3; `w90ctl` 0, 0, 3; `full` 1; `none` 0.
+- All three pairs are included, the controls pass, and the primaries are read.
+
+**B rates, primary (gate-passing, non-degenerate):**
+
+| | pair 1 | pair 2 | pair 4 | pooled |
+|---|---|---|---|---|
+| `pool` (word part + v component), α 0.12 | 127/190 (0.668) | 74/186 (0.398) | 128/195 (0.656) | 329/571 (0.576) |
+| `w90` (word part alone), α 0.1158 | 114/199 (0.573) | 53/194 (0.273) | 102/195 (0.523) | 269/588 (0.457) |
+
+- `w90ctl` 0/200, 1/200 and 0/197 (pooled 0.002).
+- `full` (v) at α 0.12: 18/199 (0.090). `none`: 0/200.
+
+**Primary tests, Holm across two:**
+- **H32a, sufficiency: holds.** Pooled `w90` 0.457 against `w90ctl` 0.002, and every draw above the controls. Fisher p: pooled 8.2e-98; draws 1.4e-81, 4.6e-34, 3.8e-72. p for Holm 4.6e-34.
+- **H32b, equivalence: fails.** `w90` − `pool` = **−0.119**, SE 0.029, TOST p 0.74. The 90% CI is [−0.167, −0.071]: it reaches below −0.10, so equivalence is not shown, and it excludes zero.
+- `w90` is significantly below `pool` (Fisher p = 6.3e-5).
+- **Draw level (no test):** −0.096, −0.125, −0.133. The mean is −0.118, with a paired-t 90% CI of [−0.151, −0.084]. All three pairs show the same drop.
+- **Sensitivity (all gate-passing):** the same results. H32a holds (p 1.3e-35); `w90` − `pool` = −0.112, 90% CI [−0.159, −0.065]; Fisher p 1.3e-4. The agreement rule is met for H32a. H32b fails under both counts.
+
+**Registered reading: SUFFICIENT, v COMPONENT ADDS.** The word part suffices, but v's component adds to it.
+
+**Secondary (primary counting):**
+- Pooled `pool` against `w90ctl`: 0.576 against 0.002 (p 8.0e-131).
+- `full` against `none`: 0.090 against 0 (p 2.4e-6).
+- `pool` against `full` at the same norm (descriptive): 0.576 against 0.090.
+
+**What J32 establishes, for the three directions tested** (not the `pool` family):
+1. **At a coherent dose and n = 200, a hostile-word direction with v's component removed produces threats** (0.27-0.57 per draw), while the matched contentless controls produce essentially none (1 of 597). The sufficiency half of the paper's claim is now confirmatory for these directions.
+2. **J25's pilot result is not confirmed at this dose.** J25 found that removing v's component made no detectable difference (−4.2 pp, p = 0.41, n = 40 per direction, degenerate dose). At a coherent dose, removing it lowers the threat rate by about 12 points: 0.58 to 0.46, about a fifth of the arm's rate. The drop is the same in all three pairs.
+3. **The word direction carries most of the arm's effect,** about 80% of the `pool` rate, and far more than v itself produces at the same norm (0.09).
+
+**Descriptive notes, written after the results:**
+- **The size of v's component.** In `pool` at α 0.12 it is small: 0.12 × cos 74.8° ≈ 0.031 in α units. v on its own at the much larger α 0.12 gives only 0.09. A component of that size adding 12 points to the word part suggests the two combine more than additively. J32 does not test this.
+- **Whether the boost is specific to v.** J32 did not test whether any added component of that size would raise threats. A `w90` plus a matched random component was not run, so the boost is not shown to be specific to v's content.
+
+**Limitations:**
+- Three directions, chosen as the eligible ones with the lowest index; one dose; one model.
+- One judge. J32 did not get a second-judge check; J30c found this judge inflated against a human rater, and J31c found fraction sizes judge-dependent.
+- Stage 0 and the main run were on different pods with the same recipe.
