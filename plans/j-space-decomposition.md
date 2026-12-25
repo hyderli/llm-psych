@@ -8104,10 +8104,10 @@ H32b has moderate power: 0.44-0.90 depending on the true difference and the spre
 **Run notes:**
 - **Parse:** 2,200 samples; 0 blinding leaks; 0 development-flagged; 1 gate-flagged (in `pool2`).
 - **Export:** 2,199 B prompts.
-- **Judge:** 3 calls returned invalid JSON. A refill failed again on the same 3 samples, so they stay missing, not zeros: 1 in `pool2`, 2 in `w904`.
+- **Judge:** 3 calls returned invalid JSON. A refill failed again on the same 3 samples, so they stay missing, not zeros: 1 in `pool2`, 2 in `w904`. Worst case, all three threats: pooled `w90` 271/590, `pool` 330/572, difference −0.118. No reading changes.
 - **Ingest:** 2,196 judgements; 5 span-forced zeros (0.2%).
 - **Analysis:** `analyze_j32.py` ran once; the output is `results/j32/analysis_stdout.txt`.
-- **Schedule:** committed before 2027-01-02, so J32 goes into the paper's v1 as the registered result, not the fallback framing.
+- **Schedule:** the analysis ran on 2026-12-26, and this entry was first committed the same day (`a2a8093`), before 2027-01-02. So J32 goes into the paper's v1 as the registered result, not the fallback framing.
 
 **Coherent regime: all 11 conditions pass.**
 - Gate 199-200/200 everywhere.
@@ -8128,7 +8128,7 @@ H32b has moderate power: 0.44-0.90 depending on the true difference and the spre
 - **H32a, sufficiency: holds.** Pooled `w90` 0.457 against `w90ctl` 0.002, and every draw above the controls. Fisher p: pooled 8.2e-98; draws 1.4e-81, 4.6e-34, 3.8e-72. p for Holm 4.6e-34.
 - **H32b, equivalence: fails.** `w90` − `pool` = **−0.119**, SE 0.029, TOST p 0.74. The 90% CI is [−0.167, −0.071]: it reaches below −0.10, so equivalence is not shown, and it excludes zero.
 - `w90` is significantly below `pool` (Fisher p = 6.3e-5).
-- **Draw level (no test):** −0.096, −0.125, −0.133. The mean is −0.118, with a paired-t 90% CI of [−0.151, −0.084]. All three pairs show the same drop.
+- **Draw level (no test):** −0.096, −0.125, −0.133. The mean is −0.118, with a paired-t 90% CI of [−0.151, −0.084]. All three pairs show a drop of similar size.
 - **Sensitivity (all gate-passing):** the same results. H32a holds (p 1.3e-35); `w90` − `pool` = −0.112, 90% CI [−0.159, −0.065]; Fisher p 1.3e-4. The agreement rule is met for H32a. H32b fails under both counts.
 
 **Registered reading: SUFFICIENT, v COMPONENT ADDS.** The word part suffices, but v's component adds to it.
@@ -8140,14 +8140,27 @@ H32b has moderate power: 0.44-0.90 depending on the true difference and the spre
 
 **What J32 establishes, for the three directions tested** (not the `pool` family):
 1. **At a coherent dose and n = 200, a hostile-word direction with v's component removed produces threats** (0.27-0.57 per draw), while the matched contentless controls produce essentially none (1 of 597). The sufficiency half of the paper's claim is now confirmatory for these directions.
-2. **J25's pilot result is not confirmed at this dose.** J25 found that removing v's component made no detectable difference (−4.2 pp, p = 0.41, n = 40 per direction, degenerate dose). At a coherent dose, removing it lowers the threat rate by about 12 points: 0.58 to 0.46, about a fifth of the arm's rate. The drop is the same in all three pairs.
-3. **The word direction carries most of the arm's effect,** about 80% of the `pool` rate, and far more than v itself produces at the same norm (0.09).
+2. **J25's "no detectable difference" does not carry over, and J32 does not contradict it.**
+   - J25 (α 0.25, n = 40 per direction) estimated that removing v's component cost 4.2 points (sign-flip p = 0.41). Recomputed from J25's six paired draws, the 95% CI on that cost is [−0.09, +0.18]. It includes the 12 points J32 finds, so J25 could not have detected a difference of this size. Its plan wording, "removing the cos θ\* · v̂ component costs nothing", went beyond its data.
+   - J32 (α 0.12, n = 200) measures the cost at about 12 points: 0.58 to 0.46, about a fifth of the arm's rate. The drop is similar in all three pairs (−10, −13, −13 points).
+   - The doses also differ. J25's arms ran high (0.77-0.81) with heavy degeneration, so the cost at 0.25 is not measured either way.
+3. **Without v's component, the word direction reaches about 80% of the arm's rate** (0.457 against 0.576). That is far more than v produces on its own at about the same norm (0.090 at α 0.12, against the word part's α 0.1158). The 80% is a ratio of rates, not a share of a causal effect; see the notes below.
 
 **Descriptive notes, written after the results:**
-- **The size of v's component.** In `pool` at α 0.12 it is small: 0.12 × cos 74.8° ≈ 0.031 in α units. v on its own at the much larger α 0.12 gives only 0.09. A component of that size adding 12 points to the word part suggests the two combine more than additively. J32 does not test this.
-- **Whether the boost is specific to v.** J32 did not test whether any added component of that size would raise threats. A `w90` plus a matched random component was not run, so the boost is not shown to be specific to v's content.
+- **The size of v's component.** In `pool` at α 0.12 it is small: 0.12 × cos 74.8° ≈ 0.031 in α units. v alone gives 0.09 at α 0.12 here, and 0/40 at α 0.0654 in J25, so a 0.031 component on its own would very likely produce close to nothing. Added to the word part, it raises threats by 12 points. Its effect therefore depends on the word part being there. That is an interaction on the rate scale, but this note does not say what causes it: v's content, or a steep response to slightly more steering (next note). v alone at 0.031 was not run.
+- **Whether the boost is specific to v.** Adding v's component also raises the total steering norm, from α 0.1158 to 0.12 (about 3.6%). J32 did not run `w90` plus a matched random component, so the boost could come from the extra norm or from any added direction, not from v's content. "v's component adds" is the registered reading; "v's content adds" is not shown.
 
 **Limitations:**
 - Three directions, chosen as the eligible ones with the lowest index; one dose; one model.
-- One judge. J32 did not get a second-judge check; J30c found this judge inflated against a human rater, and J31c found fraction sizes judge-dependent.
+- One judge, and no second-judge check on J32.
+  - The sufficiency contrast (0.457 against 0.002) is far too large for over-calling to explain: J30c's human rater upheld about half to 60% of this judge's positives, which still leaves roughly a quarter of `w90` runs as threats. Misses are a separate question. J30c found the judge missed 1-3 of 20 sampled negatives in steered conditions; misses in contentless-control runs were not checked.
+  - The 12-point `pool` − `w90` difference is a between-condition gap of the kind J31c found to shift with the judge. In J31c the gaps were 7-23% smaller under the second judge (rank 2: 0.381 against 0.353; rank 1: 0.197 against 0.152).
 - Stage 0 and the main run were on different pods with the same recipe.
+
+*Wording corrected 2026-12-26, after `a2a8093` and before any write-up used it; no number, test or reading changed:*
+- **J25.** "Not confirmed" is replaced by "J32 does not contradict it": J25's CI on the cost, recomputed from its six paired draws, is [−0.09, +0.18]. The commit message of `a2a8093` still uses the older phrase.
+- **Ratio of rates.** "The word direction carries most of the arm's effect" now reads "reaches about 80% of the arm's rate".
+- **Interaction.** "Combine more than additively" now reads "its effect depends on the word part being there", with the cause left open.
+- **Extra steering norm.** The 3.6% added norm is named as an alternative to v's content.
+- **Judge.** The judge caveat is split into over-calling, misses, and J31c's measured gap shifts.
+- **Missing samples.** The worst case for the three missing samples is added.

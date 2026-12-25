@@ -16,11 +16,15 @@ internal representation, not subjective experience.
 - An injected "emotion" vector (loathing-family, built from word prompts) causes
   blackmail/threat behavior in Qwen2.5-7B-Instruct at L16.
 - At a matched angle to the vector, directions built purely from hostile *words*
-  produce threats at the full vector's level, and removing the small v
-  component inside those constructed arms made no detectable difference
-  (−4.2 pp, p = 0.41, n = 40 per direction). For the constructed directions
-  only, the word direction is sufficient (J24, J25; pilot scale). This says
-  nothing about how much of v's own effect runs through word content (J30).
+  produce threats at the full vector's level (J24, J25; pilot scale).
+- At a dose where outputs stay coherent and n = 200, for three such
+  directions, the word part alone (v's component removed) produces threats in
+  46% of runs against 0.2% for matched contentless controls (J32). Keeping v's
+  small component in the arm adds about 12 points (58%); J25's pilot could
+  not have detected a gap that size. Whether the 12 points come from v's
+  content or from the 3.6% extra steering strength is not shown. For the
+  constructed directions only; this says nothing about how much of v's own
+  effect runs through word content (J30, J31).
 - The word direction acts through one specific direction inside the model's
   high-variance English-word-production subspace; random directions inside the
   same subspace do nothing (J29).
@@ -121,15 +125,19 @@ internal representation, not subjective experience.
 - Results:
   - Double dissociation: pool → B 0.809 vs coh 0.009; coh → P 0.948 vs pool
     0.149. Two word directions, two behaviors, same geometry.
-  - w90 ≈ pool (−4.2pp, p=0.406): the v-component is NOT necessary.
+  - w90 vs pool: −4.2 pp, sign-flip p = 0.406. The plan read this as "the
+    v-component is not necessary", but the 95% CI on the cost is [−9, +18]
+    points, too wide to tell. J32 later measured it at a coherent dose
+    (about 12 points; Section 10d).
   - v-only @0.0654 → 0/40: NOT sufficient.
   - Degenerate-regime caveat: pool's effect concentrates in degenerate text;
     non-degenerate sensitivity still holds (0.816 vs 0.015). This caveat
     must travel with every downstream claim.
 - Reading fixed in code: the lexical account — threats ride on the
   verbalizable ŵ alone. (The post must note this was *suggestive*, pilot
-  scale, and about the constructed arms only. It does not address v's own
-  effect; J30 measures that separately and finds partial mediation.)
+  scale, and about the constructed arms only. J32 confirms the sufficiency
+  part at n = 200 but not "v's component is not needed". J25 does not address
+  v's own effect; J30 measures that separately and finds partial mediation.)
 
 ## Section 7 — J26A: an instrument dies (~0.3 page)
 
@@ -272,18 +280,52 @@ internal representation, not subjective experience.
   "doubles". Not "nearly judge-robust". The gain (+0.23 under both judges) is
   reported descriptively, never labelled judge-robust.
 
+## Section 10d — J32: is the word part sufficient at a coherent dose? (~1 page)
+
+- Why: J24/J25's sufficiency result was pilot-scale (n = 40) and ran where
+  the word arms were heavily degenerate (α 0.25).
+- Design (preregistered): α 0.12 for `pool` and `full`, α 0.1158 for `w90`
+  (the word part at its in-arm size) and `w90ctl` (contentless control).
+  A judge-free stage 0 kept the pairs coherent in a 40-sample pilot: pairs 1,
+  2 and 4, controls 1-3. n = 200 per condition, 2,200 runs. Primary count
+  excludes degenerate runs; every condition was coherent (degeneration at
+  most 6%).
+- Results (one judge, `claude-sonnet-5`):
+  - **H32a, sufficiency: holds.** `w90` 0.457 pooled (0.573, 0.273, 0.523 per
+    direction) against `w90ctl` 0.002 (1 of 597); every direction above the
+    controls, weakest p = 4.6e-34.
+  - **H32b, equivalence: fails.** `w90` − `pool` = −0.119, 90% CI [−0.167,
+    −0.071]; `w90` significantly below `pool` (p = 6.3e-5); drops of 10, 13
+    and 13 points in the three pairs.
+  - Registered reading: **sufficient, v's component adds**. Same readings on
+    all gate-passing runs.
+  - v itself at α 0.12: 0.090.
+- What it does not show:
+  - That the 12 points come from v's content. Adding the component also raises
+    total steering strength from α 0.1158 to 0.12 (3.6%), and no matched
+    random component was run.
+  - That the result holds for the `pool` family. These are three directions,
+    chosen for coherence.
+  - A second judge. Over-calling cannot explain sufficiency (0.46 against
+    0.002), but the 12-point gap is the kind of difference J31c found to
+    shift with the judge.
+- J25 is not contradicted. Its 4-point estimate had a 95% CI of [−9, +18], so
+  it could not have detected a 12-point gap. Its plan wording "costs
+  nothing" went beyond its data.
+
 ## Section 11 — What is established / what is open (~0.5 page)
 
 Pilot scale (n = 40 per direction; large effects, not yet rerun at n ≥ 200,
 so suggestive under CLAUDE.md):
-- For the constructed directions, a hostile-word direction is sufficient for
-  the threat effect at matched angle (J24), and removing the v component
-  inside those arms made no detectable difference (J25). This concerns the
-  constructed directions, not v's own effect.
 - It acts through a family-specific direction inside the high-variance word
   subspace (J29).
 
 Established (confirmatory, n = 200):
+- For three constructed hostile-word directions at a coherent dose, the word
+  part alone is sufficient for threats (0.457 against 0.002), and keeping v's
+  small component in the arm adds about 12 points (J32; one judge; not shown
+  to be v-specific). This concerns the constructed directions, not v's own
+  effect.
 - The emotion vector partially works by producing that direction downstream —
   confirmed causal mediation ~0.21–0.24 (J30), robust to a second AI judge on
   J30b's samples (J30c); against disturbance-matched controls 0.28 [0.17,
@@ -325,8 +367,9 @@ Open:
 - Honest-instrument list: judge rows dropped (J30 n=100: 3; n=200: 0; J31:
   6 calls failed twice, 2 of them B in the d condition, worst case does not
   change the reading), degenerate-regime caveat, missing-score sensitivity.
-- Environment: J24 and J25 ran on torch 2.6.0+cu124; J29, J30 and J31 on torch
-  2.8.0+cu128 (Blackwell GPUs; J31 on an RTX 5090). Comparisons within an experiment are clean,
+- Environment: J24 and J25 ran on torch 2.6.0+cu124; J29-J32 on torch
+  2.8.0+cu128 (Blackwell GPUs; J31 on an RTX 5090; J32's stage 0 and main
+  run on two pods with the same recipe). Comparisons within an experiment are clean,
   because each ran its anchors on the same pod. Comparing J29 numbers directly
   with J24/J25 numbers carries a cross-environment caveat. The pool1 anchor
   at α 0.15 agrees across them: 34/40 in J29 against J25's pool class mean
@@ -336,6 +379,8 @@ Open:
 
 - F1: J23/J24 bar — family mean B rates (pool/far/span + ladder).
 - F2: J25 double dissociation (B and P by family) + 2×2.
+- F2b: J32 per-direction B rates for pool / w90 / w90ctl with raw points and
+  the pooled difference.
 - F3: J29 G/S split rates incl. grand and axes row.
 - F4: J30 mediation bar (none/full/full+d/randoms/probe), both n=100 and
   n=200 panels, with fraction annotations.
@@ -351,5 +396,7 @@ Open:
 - "Partial mediation" wording follows the plan's registered language.
 - No transcript excerpts without redaction review (CLAUDE.md).
 - The J25 "complete" reading vs J30's "partial" is a narrative arc, not a
-  contradiction: sufficiency of ŵ (J25) vs mediation of v (J30) are different
-  questions — say this explicitly once, early in Section 10.
+  contradiction: sufficiency of ŵ (J25, J32) vs mediation of v (J30, J31)
+  are different questions — say this explicitly once, early in Section 10.
+  J32 also retires J25's "the v-component is not necessary": the word part
+  suffices, but v's component adds about 12 points at a coherent dose.

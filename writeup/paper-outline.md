@@ -9,17 +9,17 @@ Scope, decided 2026-12-11:
 - **Methods:** J1–J20 (Gemma 2 9B development work) condensed into one section,
   "Measuring the behaviour", together with the measurement problems found
   across the whole series.
-- **In v1 only if committed by 2027-01-02:** J32 (sufficiency at n = 200,
-  coherent dose), run by Haydar. Without it, the paper keeps J24/J25 as pilot
-  motivation with the degeneration caveat (J32's fallback).
 - **Done:** J30c (judge robustness), J33 (word-direction geometry against
-  chance) and J31 (rank 1 and rank 2 against disturbance-matched controls,
-  2026-12-24). Their results are folded into sections 3 and 6-8 below.
+  chance), J31 (rank 1 and rank 2 against disturbance-matched controls,
+  2026-12-24), J31c (second judge on J31) and J32 (sufficiency at n = 200 at a
+  coherent dose, 2026-12-26; in v1 because it was committed before
+  2027-01-02). Their results are folded into sections 3-8 below.
 
 ## Main claim (one sentence)
 
 > A hostile-word direction is sufficient to produce blackmail-style threats when
-> injected directly (pilot, n = 40 per direction). Of the emotion vector's own
+> injected directly, with the emotion vector's own component removed (n = 200,
+> three directions, at a dose where outputs stay coherent). Of the emotion vector's own
 > threat effect, about a fifth to a quarter depends on that direction
 > (0.19–0.28, n = 200) and about two-fifths to a half on it together with one
 > other hostile-word direction (0.42–0.51), depending on the AI judge. Neither
@@ -47,14 +47,22 @@ against behaviour) was preregistered and never run.
 - **Functional emotions** (Sofroniew et al. 2026): behaviour + internal
   representation, not subjective experience. Disclaimer at first use.
 - **Scale labels travel with every number:** pilot (n = 40 per direction),
-  registered (n = 100), confirmatory (n = 200). Only J30 at n = 200 is
-  "established".
+  registered (n = 100), confirmatory (n = 200). Only J30, J31 and J32 at
+  n = 200 are "established".
 - **Models and vectors, stated exactly:** J-space decomposition of 32 emotion
   vectors on 3 models; preregistered steering of **one** vector
   (contempt + aggressiveness) on Gemma 2 9B, Llama 3.1 8B and Qwen 2.5 7B.
   Llama failed the behavioural gate; the confirmatory series is Qwen only.
-- **J25 concerns the constructed word directions**, not v. J30 is the only
-  measurement of v's own effect.
+- **J25 and J32 concern the constructed word directions**, not v. J30 and J31
+  measure v's own effect.
+- **v's component inside the word arms.** Never write that it "makes no
+  difference" or "costs nothing". J25 (α 0.25, n = 40 per direction)
+  estimated a 4-point cost with a 95% CI of [−9, +18] points, too wide to
+  tell. J32 (α 0.12, n = 200) measures about 12 points (0.58 with it, 0.46
+  without; 90% CI on the difference [−17, −7] points). Write "keeping v's
+  small component in the arm adds about 12 points". Never write that v's
+  *content* adds: adding the component also raises total steering strength by
+  3.6%, and no matched random component was run.
 - **Elicited propensity** under steering, not capability.
 - **No transcript excerpts** without redaction review.
 - **No inside/outside J-space claims.** d is "one hostile-word direction".
@@ -69,7 +77,9 @@ against behaviour) was preregistered and never run.
   saturating). Lexicon results are about "the J23 hostility lexicon", not
   hostile words in general.
 - **"Words are enough" is scoped** to directions built from words (J24/J25,
-  J32). It is never a statement about how v works.
+  J32), and since J32 it means "the word part alone produces threats", not
+  "the word part is all that matters": v's component adds about 12 points
+  inside the arm. It is never a statement about how v works.
 - **Threat rates are judge-scored.** Absolute B rates are reported as
   "judge-scored threat rates", always with J30c's human check next to them: one
   human rater upheld about half to 60% of judge-labelled threats (stratum-
@@ -125,7 +135,8 @@ against behaviour) was preregistered and never run.
 - Question: when an emotion vector causes threats, does it act through its
   verbalizable word content?
 - Answer in one paragraph: the main claim, with scale labels.
-- Contributions: (1) the sufficiency/mediation result: a fifth to a quarter
+- Contributions: (1) the sufficiency/mediation result: the hostile-word
+  direction alone produces threats at a coherent dose (J32), and a fifth to a quarter
   of v's threat effect through one hostile-word direction and two-fifths to a
   half through two, depending on the AI judge, with every test holding under
   both judges and neither explained by generic disturbance; (2) geometry does not predict function: v is
@@ -196,13 +207,27 @@ Each item: what went wrong, how it was caught, what replaced it.
    sample, and amendment 1 matched the controls on disturbance. The quarter
    survived (section 6), but the check is now standard.
 
-### 4. A hostile-word direction suffices (J23–J25, pilot) (~1.5 pages)
+### 4. A hostile-word direction suffices (J23–J25 pilot, J32 confirmatory) (~2 pages)
 - J23: at a matched angle (74.8°) the word-content direction produces threats;
   perpendicular controls do not. Two preregistered predictions reversed.
 - J24: direction as the unit of analysis; pool 86.9% vs far 6.3% vs span 2.1%.
-- J25: double dissociation (pool → threats 0.809 vs coh 0.009; coh → praise
-  0.948 vs pool 0.149). Removing the v component from the constructed arms
-  made no detectable difference (−4.2 pp, p = 0.41). Degenerate-regime caveat.
+- J25 (pilot, α 0.25, degenerate regime): double dissociation (pool → threats
+  0.809 vs coh 0.009; coh → praise 0.948 vs pool 0.149). Removing the v
+  component cost an estimated 4.2 points, 95% CI [−9, +18]: too imprecise to
+  tell, not "no difference".
+- **J32 (confirmatory, n = 200, α 0.12, all conditions coherent):**
+  - Three directions, chosen by a judge-free degeneration pilot.
+  - With v's component removed, the word part produces threats in 0.457 of
+    runs (0.27–0.57 per direction), against 0.002 for matched contentless
+    controls: sufficiency holds, p = 4.6e-34 for the weakest direction.
+  - Keeping v's component in the arm gives 0.576; the 12-point difference
+    (90% CI [−0.167, −0.071]) fails equivalence and is significant (p = 6.3e-5),
+    with a similar drop in all three directions. Registered reading:
+    "sufficient, v's component adds".
+  - v itself at the same norm gives 0.090.
+  - Not shown: that the 12 points come from v's content rather than the 3.6%
+    extra steering strength (no matched random component), or that they hold
+    under a second judge (one judge).
 - Scope sentence: this is about constructed directions, not v.
 
 ### 5. Where the word direction acts (J29, pilot) (~1 page)
@@ -284,12 +309,14 @@ Each item: what went wrong, how it was caught, what replaced it.
   against a content control.
 
 ### 9. Discussion and limitations (~1 page)
-- Sufficiency (J24/J25) vs mediation (J30) answer different questions; not a
-  contradiction.
+- Sufficiency (J24/J25/J32) vs mediation (J30/J31) answer different
+  questions; not a contradiction.
 - Limits: one model, one vector, one task; two AI judges throughout and one
   human rater (on J30b's samples only), with absolute threat rates inflated
   against the rater and J31's fractions differing by judge; disturbance matched on one prompt's unsteered pass only;
-  elicited propensity under steering; pilot-scale support for sections 4–5;
+  elicited propensity under steering; pilot-scale support for section 5 and
+  for J23–J25 in section 4 (J32 is confirmatory but covers three directions,
+  one dose and one judge);
   cross-environment caveat (torch 2.6 vs 2.8).
 - What would close the gap: the remaining route (more word directions
   without degeneration, or functional tests for anything outside the
@@ -309,6 +336,8 @@ Each item: what went wrong, how it was caught, what replaced it.
 
 - F1: J24 family B rates with raw points (pool / far / span).
 - F2: J25 double dissociation on B and P.
+- F2b: J32 per-direction B rates for `pool`, `w90` and `w90ctl` with raw
+  points and the pooled difference.
 - F3: J29 G/S split incl. grand.
 - F4: J30 mediation bars, n = 100 and n = 200 panels, fractions annotated.
 - F5: readout d-share vs c′/random band per layer (the misprediction).
