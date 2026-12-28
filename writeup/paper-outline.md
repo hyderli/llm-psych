@@ -366,7 +366,8 @@ Each item: what went wrong, how it was caught, what replaced it.
   is an intersection rule and needs none); nothing is corrected across the
   series. Every J-series experiment
   reported here (J21-J33) was preregistered before its data; J21-J25 and J29
-  ran at pilot scale (n = 20-100 per condition), and J33 is judge-free. The confirmatory results at n = 200 are J30, J31
+  ran at pilot scale (n = 20-40 per condition); J30's n = 100 run is registered
+  scale; J33 is judge-free. The confirmatory results at n = 200 are J30, J31
   and J32, with the second-judge checks J30c and J31c. Post-hoc notes and the
   geometric readouts are descriptive.
 - What would close the gap: the remaining route (more word directions
