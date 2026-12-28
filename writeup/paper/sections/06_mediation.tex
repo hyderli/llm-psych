@@ -56,7 +56,7 @@ The confirmatory estimate is smaller than the pilot's. At $n = 200$ the random r
   \label{fig:j30}
 \end{figure}
 
-\paragraph{On these samples, the fraction does not depend on the judge (J30c).} A second judge from a different model family, \texttt{gpt-5.5-2026-04-23}, rescored all J30 confirmatory samples. It was preregistered to count as agreeing if Cohen's $\kappa \geq 0.60$ on the steered conditions, H30a held under its labels, and the paired difference between the two judges' fractions had a 95\% CI inside $\pm 0.10$. All three held.
+\paragraph{On these samples, the fraction does not depend on the judge (J30c).} A second judge from a different model family, \texttt{gpt-5.5-2026-04-23}, rescored all J30 confirmatory samples. It was preregistered to count as agreeing if Cohen's $\kappa \geq 0.60$ on the steered conditions, H30a held under its labels, and the paired difference between the two judges' fractions had a 95\% CI inside $\pm 0.10$. All three held (\cref{fig:j30c}A).
 \begin{itemize}
   \item $\kappa = 0.623$ [0.570, 0.674].
   \item H30a under the second judge: pooled $p = 4.8\times10^{-7}$.
@@ -64,7 +64,14 @@ The confirmatory estimate is smaller than the pilot's. At $n = 200$ the random r
 \end{itemize}
 The second judge labels many more transcripts as threats ($\vv$ alone: 0.80 against 0.675), yet gives the same fraction. That fits a judge whose precision is roughly the same across conditions, which cancels in a ratio of differences.
 
-\paragraph{Human check.} One rater (an author), blind to condition and judge, rated 120 sampled transcript excerpts. The rater upheld only part of the judges' positive labels: stratum-weighted precision 0.58 [0.44, 0.72] for the primary judge and 0.51 [0.38, 0.63] for the second, both below the preregistered bar of 0.80. Misses were rare among transcripts both judges called negative, and were not more common where $\dd$ was removed (1/20) than under random removal (3/20; $p = 0.61$). The absolute threat rates in this paper are therefore inflated relative to this rater; the mediated fraction is not shown to be inflated by misses. A single rater, who also designed the study, cannot separate judges that over-call from a strict reading of the item (\cref{sec:measurement}).
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{f7_j30c_judges.pdf}
+  \caption{\textbf{Two judges disagree on how many transcripts are threats but agree on the fraction (J30c).} (A)~J30's confirmatory samples ($n = 200$ per condition) scored by the primary judge (blue) and a second judge from a different model family (orange). Error bars: 95\% Wilson intervals; dots: the three random directions. The bracket gives the fraction of $\vv$'s effect that depends on $\dd$, against random removal, under each judge. (B)~Share of each judge's positive labels that one blind human rater upheld (stratum-weighted, 95\% CIs), against the preregistered bar of 0.80. Both judges' absolute rates are inflated relative to this rater.}
+  \label{fig:j30c}
+\end{figure}
+
+\paragraph{Human check.} One rater (an author), blind to condition and judge, rated 120 sampled transcript excerpts (\cref{fig:j30c}B). The rater upheld only part of the judges' positive labels: stratum-weighted precision 0.58 [0.44, 0.72] for the primary judge and 0.51 [0.38, 0.63] for the second, both below the preregistered bar of 0.80. Misses were rare among transcripts both judges called negative, and were not more common where $\dd$ was removed (1/20) than under random removal (3/20; $p = 0.61$). The absolute threat rates in this paper are therefore inflated relative to this rater; the mediated fraction is not shown to be inflated by misses. A single rater, who also designed the study, cannot separate judges that over-call from a strict reading of the item (\cref{sec:measurement}).
 
 \subsection{What the activations predicted, and why it was wrong}
 

@@ -14,7 +14,14 @@ $\vv$ counts as \emph{enriched} on a measure if it exceeds the 95th percentile o
 
 \subsection{Results}
 
-\paragraph{The fitted J-space share.} Following the J-space definition of \citet{gurnee2026workspace}, a sparse nonnegative combination of J-lens vectors, we fit $\vv$ with such a combination, chosen by a greedy pursuit from 2{,}048 candidates (the tokens with the highest J-lens logit under $\vv$), and report the fitted part's share of $\vv$'s squared norm (\cref{tab:j33}).
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{f6_j33_geometry.pdf}
+  \caption{\textbf{Nothing in $\vv$'s geometry singles it out (J33, layer 16, judge-free).} Blue diamonds: $\vv$, with its rank among the 33 emotion vectors; grey dots: the 32 emotion vectors of the same wheel. (A, B)~Share of each vector's squared norm in a set of word directions, minus the mean of 100 label-shuffled vectors ($\vv$ rebuilt from random story groups); dashed: that null's 95th percentile. (A)~The positive-weight fitted share at $k = 64$ and the signed span of all 2{,}048 candidates. (B)~The span of the first $N$ English-word tokens, with no fitting. (C)~Share in the span of the J23 hostility lexicon, minus the mean of 1{,}000 random English-word sets of the same size, computed for each vector; dashed: the 95th percentile of $\vv$'s random sets. Exact values in \cref{tab:j33}.}
+  \label{fig:j33}
+\end{figure}
+
+\paragraph{The fitted J-space share.} Following the J-space definition of \citet{gurnee2026workspace}, a sparse nonnegative combination of J-lens vectors, we fit $\vv$ with such a combination, chosen by a greedy pursuit from 2{,}048 candidates (the tokens with the highest J-lens logit under $\vv$), and report the fitted part's share of $\vv$'s squared norm (\cref{fig:j33}A, \cref{tab:j33}).
 \begin{itemize}
   \item At $k = 64$ the fitted share is 0.068, about twice the label-shuffled mean (0.034; 95th percentile 0.051). $\vv$ is enriched at $k = 16$, 64 and 256.
   \item But $\vv$ ranks 16th of the 33 emotion vectors. Being above the label-shuffled null is common to real emotion vectors.

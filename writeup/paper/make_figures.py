@@ -1,8 +1,9 @@
-"""Paper figures F2b (J32), F4 (J30) and F8 (J31), drawn from the registered
-analysis outputs.
+"""Paper figures F2b (J32), F4 (J30), F6 (J33), F7 (J30c) and F8 (J31), drawn
+from the registered analysis outputs.
 
 Every number comes from the `analysis_stdout.txt` that each experiment's
-analysis script wrote when it was run once (results/j30, j30b, j31, j31c, j32).
+analysis script wrote when it was run once (results/j30, j30b, j30c, j31, j31c,
+j32), and J33's judge-free report files (results/j33/report_A.json, report_BCD.json).
 Those files are the registered results; this script parses them, checks the
 headline values against the plan entries (`plans/j-space-decomposition.md`),
 and refuses to draw if any differ. No judge call, no model, no transcripts.
@@ -42,6 +43,11 @@ REGISTERED = {
     "j31c_frac_p2": 0.421,
     "j32_diff": -0.119,            # J32 results, 2026-12-26
     "j32_ci": (-0.167, -0.071),
+    "j30c_frac_matched": 0.223,    # J30c results, 2026-12-21
+    "j30c_prec_primary": 0.583,
+    "j30c_prec_second": 0.508,
+    "j33_k64": 0.0684,             # J33 results, 2026-12-20
+    "j33_ceiling": 0.6926,
 }
 
 # Palette: reference categorical slots 1-2 (validated adjacent pair), text inks.
@@ -118,6 +124,23 @@ def load() -> dict:
         raise ValueError("J32 selection not found")
     d["j32_pairs"] = [int(x) for x in pairs[1].split(",")]
     d["j32_controls"] = [int(x) for x in pairs[2].split(",")]
+    t30c = (RES / "j30c" / "judges_stdout.txt").read_text()
+    h30c = (RES / "j30c" / "human_stdout.txt").read_text()
+    blk = section(t30c, "## B rates (second judge)\n")
+    d["j30c"] = rates(blk)
+    d["j30c_frac_matched"] = grab(r"fraction vs matched abl\.\s+= " + CI, blk, "J30c matched")
+    d["j30c_frac_none"] = grab(r"fraction vs no-ablation\s+= " + CI, blk, "J30c no-ablation")
+    d["j30c_prec_primary"] = grab(r"## primary[^\n]*\n(?:.*\n){2}\s+precision " + CI, h30c,
+                                  "J30c primary precision")
+    d["j30c_prec_second"] = grab(r"## second[^\n]*\n(?:.*\n){2}\s+precision " + CI, h30c,
+                                 "J30c second precision")
+
+    import json
+    a = json.loads((RES / "j33" / "report_A.json").read_text())["A"]
+    bcd = json.loads((RES / "j33" / "report_BCD.json").read_text())
+    d["j33_A"], d["j33_B"], d["j33_C"] = a, bcd["B"], bcd["C"]
+    d["j33_k64"] = (a["v"]["64"],)
+    d["j33_ceiling"] = (a["v"]["ceiling"],)
     return d
 
 
@@ -356,6 +379,125 @@ def fig_j32(d: dict, path: Path):
     plt.close(fig)
 
 
+def fig_j30c(d: dict, path: Path):
+    """F7: J30c, the two judges' rates on J30's confirmatory samples, with the
+    human-upheld precision."""
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+    p, s = d["j30b"], d["j30c"]
+    C = lambda n, suf: f"j30b_c{n:02d}_{suf}"  # noqa: E731
+    groups = [("", [C(1, "none")]), ("none", [C(2, "full")]), ("d", [C(3, "full_d")]),
+              ("random\n\u00d73", [C(4, "full_r1"), C(5, "full_r2"), C(6, "full_r3")])]
+    fig, (ax, axp) = plt.subplots(1, 2, figsize=(6.8, 2.6), width_ratios=[2.3, 1])
+    xs = [0, 1.3, 2.3, 3.3]
+    w = 0.38
+    for x, (_, conds) in zip(xs, groups):
+        for src, off, col in ((p, -w / 2, BLUE), (s, w / 2, ORANGE)):
+            draws = [src[c] for c in conds]
+            bar(ax, x + off, pooled(draws), col, width=w - 0.05,
+                draws=draws if len(draws) > 1 else None)
+    ax.set_xticks(xs, [g[0] for g in groups])
+    group(ax, 0, 0, "unsteered")
+    group(ax, 1.3, 3.3, "steered with v; removed:")
+    bracket(ax, 2.3, 3.3, 1.0, f"fraction vs random removal: {d['j30b_frac_matched'][0]:.3f} / "
+            f"{d['j30c_frac_matched'][0]:.3f}")
+    ax.set_title("A. J30's confirmatory samples scored by two judges (J30c)", fontsize=8,
+                 color=INK, loc="left", pad=16)
+    ax.legend(handles=[Patch(color=BLUE, label="claude-sonnet-5 (primary judge)"),
+                       Patch(color=ORANGE, label="gpt-5.5 (second judge)")],
+              loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, fontsize=6.8,
+              handlelength=1.0, handleheight=0.8, borderaxespad=0.2)
+    ax.set_ylabel("judge-scored threat rate (item B)")
+    ax.set_ylim(0, 1.15)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.tick_params(axis="x", length=0)
+
+    for x, key, col, lab in ((0, "j30c_prec_primary", BLUE, "primary"),
+                             (1, "j30c_prec_second", ORANGE, "second")):
+        v, lo, hi = d[key]
+        axp.errorbar(x, v, yerr=[[v - lo], [hi - v]], fmt="o", ms=5, color=col, mec="white",
+                     mew=1.0, ecolor=INK, elinewidth=0.8, capsize=2, zorder=3)
+        axp.text(x + 0.12, v, f"{v:.2f}", ha="left", va="center", color=INK, fontsize=6.8)
+    axp.axhline(0.80, color=INK2, lw=1.0, ls=(0, (6, 4)), zorder=1)
+    axp.text(1.45, 0.81, "preregistered bar 0.80", ha="right", va="bottom", color=INK2,
+             fontsize=6.5)
+    axp.set_xlim(-0.5, 1.5)
+    axp.set_ylim(0, 1.0)
+    axp.set_xticks([0, 1], ["primary\njudge", "second\njudge"])
+    axp.tick_params(axis="x", length=0)
+    axp.set_ylabel("share of judge positives\nupheld by a human rater")
+    axp.set_title("B. Human check (one rater)", fontsize=8, color=INK, loc="left", pad=16)
+    fig.tight_layout(w_pad=2.0)
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def fig_j33(d: dict, path: Path):
+    """F6: J33, v against its nulls and among the 33 emotion vectors, judge-free."""
+    import random
+    import matplotlib.pyplot as plt
+    a, b, c = d["j33_A"], d["j33_B"], d["j33_C"]
+    rng = random.Random(0)   # jitter only; no data depends on it
+
+    def column(ax, x, wheel, v, p95, rank):
+        for y in wheel:
+            ax.plot(x + rng.uniform(-0.18, 0.18), y, "o", ms=3.2, mfc=GREY_DOT, mec="white",
+                    mew=0.6, alpha=0.9, zorder=2)
+        ax.plot([x - 0.28, x + 0.28], [p95, p95], color=INK2, lw=1.0, ls=(0, (4, 3)), zorder=1)
+        ax.plot(x, v, "D", ms=5.2, mfc=BLUE, mec="white", mew=0.9, zorder=4)
+        ax.text(x + 0.3, v, f"{rank}/33", ha="left", va="center", color=INK, fontsize=6.3)
+
+    fig, axs = plt.subplots(1, 3, figsize=(6.8, 2.6), width_ratios=[1.25, 2, 1.3])
+
+    ax = axs[0]
+    for x, k in ((0, "64"), (1, "ceiling")):
+        nl = a["by_k"][k]["nulls"]["label_shuffled"]
+        mu = nl["null_mean"]
+        column(ax, x, [a["wheel"][e][k] - mu for e in a["wheel"]], a["v"][k] - mu,
+               nl["null_p95"] - mu, a["by_k"][k]["rank_among_33"])
+    ax.set_xticks([0, 1], ["positive\nfit, k = 64", "signed\nspan"])
+    ax.set_ylabel("share minus null mean")
+    ax.set_title("A. Fitted J-space share", fontsize=8, color=INK, loc="left")
+
+    ax = axs[1]
+    ns = sorted(b, key=int)
+    for x, n in enumerate(ns):
+        nl = b[n]["nulls"]["label_shuffled"]
+        mu = nl["null_mean"]
+        column(ax, x, [val - mu for val in b[n]["wheel"].values()], b[n]["v"] - mu,
+               nl["null_p95"] - mu, b[n]["rank_among_33"])
+    ax.set_xticks(range(len(ns)), [f"{int(n):,}" for n in ns])
+    ax.set_xlabel("first N English-word tokens", fontsize=7, color=INK)
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[
+        Line2D([], [], marker="D", ls="", ms=5, mfc=BLUE, mec="white", label="v"),
+        Line2D([], [], marker="o", ls="", ms=3.5, mfc=GREY_DOT, mec="white",
+               label="32 wheel emotion vectors"),
+        Line2D([], [], color=INK2, lw=1.0, ls=(0, (4, 3)), label="null 95th percentile")],
+        loc="upper left", fontsize=6.3, handlelength=1.4, borderaxespad=0.2)
+    ax.set_ylim(top=0.155)
+    ax.set_title("B. Common English-word sets (no fitting)", fontsize=8, color=INK, loc="left")
+
+    ax = axs[2]
+    for x, key, lab in ((0, "lexicon", "full\n(121 tokens)"),
+                        (1, "lexicon_without_emotion_names", "no emotion\nnames (97)")):
+        e = c[key]
+        wheel = [val for name, val in e["excess_by_vector"].items() if name != "v"]
+        column(ax, x, wheel, e["v"]["excess"], e["v"]["null_p95"] - e["v"]["null_mean"],
+               e["v_rank_among_33_by_excess"])
+    ax.set_xticks([0, 1], ["full\n(121)", "no emotion\nnames (97)"])
+    ax.set_ylabel("share minus random-set mean")
+    ax.set_title("C. J23 hostility lexicon", fontsize=8, color=INK, loc="left")
+
+    for ax in axs:
+        ax.axhline(0, color=INK2, lw=0.6, zorder=1)
+        ax.tick_params(axis="x", length=0)
+        ax.set_xlim(-0.6, ax.get_xlim()[1] + 0.35)
+    fig.tight_layout(w_pad=1.2)
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="parse and check only")
@@ -372,6 +514,7 @@ def main() -> int:
     style()
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in (("f4_j30_mediation.pdf", fig_j30), ("f8_j31_rank2.pdf", fig_j31),
+                     ("f6_j33_geometry.pdf", fig_j33), ("f7_j30c_judges.pdf", fig_j30c),
                      ("f2b_j32_sufficiency.pdf", fig_j32)):
         fn(d, OUT / name)
         print(f"wrote {OUT / name}")
