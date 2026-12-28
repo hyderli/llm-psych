@@ -104,7 +104,9 @@ against behaviour) was preregistered and never run.
   positive-weight fitted share, about twice its label-shuffled null (0.034)",
   next to the ceiling: signed combinations of v's own 2,048 candidate words
   span 0.69 of v (null 0.64). The positive-weight fit stops at 44 atoms, so
-  its plateau is built into the method (J33). Never "93% outside J-space".
+  its plateau is built into the method (J33). Never describe v as "93% outside
+  J-space"; that is Gurnee et al.'s phrase for concept vectors, and our text must not
+  imply their figure is an artefact.
 - **What the J31 controls were matched on.** Write "random controls matched on
   G share and on disturbance (the activation their removal takes out on the
   canonical prompt's unsteered pass), and constrained to carry no more hostile
