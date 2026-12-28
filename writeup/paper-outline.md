@@ -1,6 +1,6 @@
 # Paper outline — J-lens emotion-steering preprint (arXiv, mid-January 2027)
 
-Status: outline, 2026-12-11; updated 2026-12-21 with J30c and J33, and 2026-12-24 with J31. Built on `writeup/j21-j30-skeleton.md` (section
+Status: outline, 2026-12-11; updated 2026-12-21 with J30c and J33, 2026-12-24 with J31, and 2026-12-28 with the final v1 scope. Built on `writeup/j21-j30-skeleton.md` (section
 detail and numbers) and `plans/j-space-decomposition.md` (the authoritative
 record; every number below traces to a dated entry or an `analysis_stdout.txt`).
 
@@ -14,6 +14,13 @@ Scope, decided 2026-12-11:
   2026-12-24), J31c (second judge on J31) and J32 (sufficiency at n = 200 at a
   coherent dose, 2026-12-26; in v1 because it was committed before
   2027-01-02). Their results are folded into sections 3-8 below.
+- **No further experiments for v1 (decided 2026-12-28, budget).** Not run, and
+  listed only as future work (section 9): a human check on J31's samples, a
+  second judge on J32, and a matched random component for J32's v-component
+  difference. v1 goes out with the evidence as it stands.
+- **Scope sentence (state in the abstract and section 1):** one model (Qwen 2.5
+  7B Instruct), one emotion vector, threat behaviour in one blackmail scenario,
+  elicited under steering.
 
 ## Main claim (one sentence)
 
@@ -76,6 +83,12 @@ against behaviour) was preregistered and never run.
   J-space fraction (6.8%) unless J33 finds it quotable (enriched at every k and
   saturating). Lexicon results are about "the J23 hostility lexicon", not
   hostile words in general.
+- **J32 single judge.** J32 was scored by one judge. Do not call its
+  sufficiency result judge-independent. Write that the gap (0.457 against
+  0.002) is far larger than the judge dependence seen in J31c. The 12-point
+  v-component difference has no such margin; keep it hedged.
+- **No "first" claims** until the literature search (writing checklist, item 1)
+  is done.
 - **"Words are enough" is scoped** to directions built from words (J24/J25,
   J32), and since J32 it means "the word part alone produces threats", not
   "the word part is all that matters": v's component adds about 12 points
@@ -131,7 +144,8 @@ against behaviour) was preregistered and never run.
 ### 1. Introduction (~1 page)
 - Sofroniew et al.: emotion vectors causally shift misaligned behaviour.
   Gurnee et al.: a verbalizable workspace (J-space) mediates report and
-  flexible reasoning. Neither connects the two.
+  flexible reasoning. Neither connects the two (pending the literature
+  search; see the writing checklist).
 - Question: when an emotion vector causes threats, does it act through its
   verbalizable word content?
 - Answer in one paragraph: the main claim, with scale labels.
@@ -204,8 +218,9 @@ Each item: what went wrong, how it was caught, what replaced it.
    readout called the removed activation "matched" across d and its random
    controls; d in fact removes 2.3× as much as a G-matched random direction
    (2.4–3.0× at L19–25). J31's frozen damage check caught this before any
-   sample, and amendment 1 matched the controls on disturbance. The quarter
-   survived (section 6), but the check is now standard.
+   sample, and amendment 1 matched the controls on disturbance. d's effect
+   survived, at a fifth to a quarter depending on the judge (section 6), but
+   the check is now standard.
 
 ### 4. A hostile-word direction suffices (J23–J25 pilot, J32 confirmatory) (~2 pages)
 - J23: at a matched angle (74.8°) the word-content direction produces threats;
@@ -317,12 +332,21 @@ Each item: what went wrong, how it was caught, what replaced it.
   elicited propensity under steering; pilot-scale support for section 5 and
   for J23–J25 in section 4 (J32 is confirmatory but covers three directions,
   one dose and one judge);
-  cross-environment caveat (torch 2.6 vs 2.8).
+  cross-environment caveat (torch 2.6 vs 2.8); the J32 main-run pod's GPU
+  model and package list were not recorded (same recipe as stage 0, plan entry
+  of 2026-12-26).
+- Multiple comparisons: each experiment's primary tests are corrected within
+  the experiment (Holm), not across the series. Every J-series experiment
+  reported here (J21-J33) was preregistered before its data; J21-J25 and J29
+  ran at pilot scale (n = 20-100 per condition), and J33 is judge-free. The confirmatory results at n = 200 are J30, J31
+  and J32, with the second-judge checks J30c and J31c. Post-hoc notes and the
+  geometric readouts are descriptive.
 - What would close the gap: the remaining route (more word directions
   without degeneration, or functional tests for anything outside the
   verbalizable workspace, `plans/ideas-outside-workspace.md`); a content
   control at rank 2; a human check on J31's samples, which would say which
-  judge's fractions to trust; a second human rater;
+  judge's fractions to trust; a second human rater; a second judge on J32;
+  a matched random component for J32's v-component difference;
   natural-activation experiments.
 
 ### Appendix
@@ -348,6 +372,18 @@ Each item: what went wrong, how it was caught, what replaced it.
   fractions annotated, degeneration marked on H16.
 - M1 (methods): J20 A_pad vs gate for the two arms.
 - Raw points over bars throughout.
+
+## Writing checklist (no compute, no API spend)
+
+1. Literature search before any novelty claim; it sets how section 1 frames
+   the contributions. Check the Gurnee et al. citation and its J-space
+   definition.
+2. Scope sentence in the abstract and section 1 (see Scope above).
+3. Multiple-comparisons sentence in section 9.
+4. J32 environment gap in section 9 and the appendix.
+5. Draft sections 1-9 from this outline; build F1-F8 and F2b from the
+   committed results only.
+6. Line up an arXiv endorser for cs.LG or cs.CL if needed.
 
 ## Timeline
 
