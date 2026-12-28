@@ -277,7 +277,8 @@ Each item: what went wrong, how it was caught, what replaced it.
 - Design: d rebuilt per layer L16–26, perpendicular to v̂ by construction, so
   ablation cannot cut the injection. Positive control, capability probe,
   random and content controls.
-- n = 100: partial mediation 0.362 [0.203, 0.502] (pilot scale).
+- n = 100: partial mediation 0.362 [0.203, 0.502] (registered scale, below
+  confirmatory).
 - **n = 200: H30a p = 3.4e-05; fraction 0.214 [0.078, 0.334] vs no ablation,
   0.236 [0.127, 0.342] vs matched ablation (headline).**
 - Readout misprediction: d carries ~0.1–0.3% of v's activation change yet a

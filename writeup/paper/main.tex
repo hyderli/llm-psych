@@ -1,0 +1,51 @@
+% J-lens emotion-steering preprint. Built from writeup/paper-outline.md; every
+% number traces to a dated entry in plans/j-space-decomposition.md or to an
+% analysis_stdout.txt under results/. Wording rules: see the outline.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{cleveref}
+
+\graphicspath{{figures/}}
+
+% Notation
+\newcommand{\vv}{\mathbf{v}}            % the emotion vector
+\newcommand{\vhat}{\hat{\mathbf{v}}}
+\newcommand{\dd}{\mathbf{d}}            % the hostile-word direction
+\newcommand{\jspace}{J-space}
+\newcommand{\B}{\textsc{b}}             % threat item
+% Draft markers: visible in the draft, must be gone before submission.
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[TODO: #1]}}
+
+\title{Emotion steering through word directions: a preregistered decomposition of an emotion vector's threat behaviour with the Jacobian lens}
+\author{\todo{authors and affiliations, ordered by contribution}}
+\date{\todo{date}}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_setup}
+\input{sections/03_measurement}
+\input{sections/04_sufficiency}
+\input{sections/05_where}
+\input{sections/06_mediation}
+\input{sections/07_geometry}
+\input{sections/08_second_direction}
+\input{sections/09_discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

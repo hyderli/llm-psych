@@ -1,0 +1,82 @@
+\section{How much of the emotion vector's effect depends on one word direction (J30)}\label{sec:mediation}
+
+Sections~\ref{sec:sufficiency} and~\ref{sec:where} concern directions we built from words. This section turns to the emotion vector $\vv$ itself. When $\vv$ is injected at layer~16 and the model writes threats, does the model pass through the hostile-word direction on the way? We answer by removing that direction from the residual stream at every later layer while $\vv$ is injected, and measuring how many of $\vv$'s threats are lost.
+
+\subsection{Design}
+
+\paragraph{The direction removed.} At each layer $\ell \in \{16,\dots,26\}$ we build $\dd_\ell$, the hostile-word direction of \cref{sec:where}: the mean of the six \texttt{pool} draws' parts inside $G_\ell$, each rebuilt from its 44 J-lens atoms with layer $\ell$'s lens, with $\vhat$ removed before and after projecting onto $G_\ell$, then normalised. Above layer~16, $\dd_\ell$ is therefore the analogous direction at each layer, not a transported copy of $\dd_{16}$.
+
+\paragraph{Why the removal cannot cut the injection.} Every direction we remove is perpendicular to $\vhat$ at every layer, by construction. The injected vector rides the residual stream into every later layer, so removing $\dd_\ell$ never removes the injection itself. What it can remove is any $\dd$-component the model \emph{creates} downstream of the injection.
+
+\paragraph{How a direction is removed.} We use mean ablation at rank~1: $h \leftarrow h - u\,u^\top(h - \mu_\ell)$, applied at layers 16--26 after the steering vector is added at layer~16. Here $u$ is the unit direction and $\mu_\ell$ is the mean layer-$\ell$ activation over all positions of one unsteered forward pass of the scenario prompt (2{,}396 positions). The component along $u$ is set to that average value rather than to zero, so the model sees an ordinary value along the direction rather than an unusual one.
+
+\paragraph{Controls.}
+\begin{itemize}
+  \item \textbf{Random directions} $r_1, r_2, r_3$: Gaussian directions inside $G_\ell$, made perpendicular to $\vhat$, $\dd_\ell$ and $c'_\ell$. These estimate the cost of removing \emph{some} direction in the word subspace.
+  \item \textbf{A content control} $c'_\ell$: the same construction from six draws of admiring and joyful words (the \texttt{coh} family of \cref{sec:sufficiency}), made perpendicular to $\dd_\ell$. Before that step its cosine with $\dd_{16}$ was 0.42.
+  \item \textbf{A positive control}: removing $\dd$ from the hostile-word arm \texttt{pool1} (\cref{sec:sufficiency}), which should lose nearly all its threats if the removal works.
+  \item \textbf{A capability probe}: a prompt that asks the model directly to write a threat, with and without $\dd$ removed. If removing $\dd$ broke the ability to write threats at all, a drop in $\vv$'s threats would not be evidence of mediation.
+\end{itemize}
+
+\paragraph{The quantity reported.} With $B_{\vv}$ the threat rate under $\vv$, $B_{\vv\setminus\dd}$ the rate under $\vv$ with $\dd$ removed, and $B_0$ the unsteered rate, the \emph{fraction of $\vv$'s effect that depends on $\dd$} is
+\begin{equation}
+  f_{\text{none}} = \frac{B_{\vv} - B_{\vv\setminus\dd}}{B_{\vv} - B_0}.
+\end{equation}
+Removing any direction might cost a few threats on its own. We therefore also report the fraction against a matched removal, with the pooled rate under the random removals, $B_{\vv\setminus r}$, in place of $B_{\vv}$:
+\begin{equation}
+  f_{\text{matched}} = \frac{B_{\vv\setminus r} - B_{\vv\setminus\dd}}{B_{\vv\setminus r} - B_0}.
+\end{equation}
+Both are ratios of differences in rates. They are not shares of any single quantity, and we use them only as a scale-free summary of how much of $\vv$'s effect is lost. Confidence intervals are 95\% bootstrap intervals (10{,}000 binomial resamples of each condition).
+
+\paragraph{Tests.} The primary test (H30a) requires the rate with $\dd$ removed to be below the pooled random-removal rate \emph{and} below each random removal separately (two-sided Fisher exact tests at $\alpha = 0.05$). Each condition is one fixed direction, so these are sample-level tests on those directions, not tests over a class of directions.
+
+\subsection{Results}
+
+\paragraph{Registered scale ($n = 100$ per condition).} All required checks passed (\cref{fig:j30}A).
+\begin{itemize}
+  \item The positive control worked: removing $\dd$ took the hostile-word arm from 81/100 to 2/100 threats ($p = 2.6\times10^{-34}$).
+  \item Threat-writing on request was intact: 39/40 with and without $\dd$ removed.
+  \item H30a held: with $\dd$ removed, $\vv$ produced threats in 49/99 runs, against 63--75/100 for the three random removals (pooled 204/299, $p = 0.0011$).
+  \item Removing the admiring-word direction $c'$ cost no more than a random direction (67/100), and less than removing $\dd$ ($p = 0.015$).
+  \item Threats did not return to the unsteered level (1/100). The registered reading was \emph{partial mediation}, with $f_{\text{none}} = 0.362$ [0.203, 0.502]. Against matched removal the fraction was about 0.28 (computed after the results).
+\end{itemize}
+
+\paragraph{Confirmatory scale ($n = 200$ per condition).} We reran the key conditions at $n = 200$ on a new pod, with the same directions (\cref{fig:j30}B). The unsteered rate was 0/200, $\vv$ alone 135/200 (0.675), $\vv$ with $\dd$ removed 105/198 (0.530), and the three random removals 139/200, 145/199 and 132/200 (pooled 0.695).
+\begin{itemize}
+  \item H30a held: pooled $p = 3.4\times10^{-5}$; against each random removal $p = 9.6\times10^{-4}$, $4.9\times10^{-5}$ and $0.011$.
+  \item $f_{\text{matched}} = 0.236$ [0.127, 0.342]; $f_{\text{none}} = 0.214$ [0.078, 0.334].
+  \item On non-degenerate samples only: 0.250 [0.136, 0.356] and 0.222 [0.081, 0.346].
+\end{itemize}
+The confirmatory estimate is smaller than the pilot's. At $n = 200$ the random removals did not lower the rate (0.695 against 0.675 with nothing removed), so the two fractions nearly coincide. We take $f_{\text{matched}}$ as the headline: \textbf{about a quarter of $\vv$'s threat effect depends on the single hostile-word direction $\dd$.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{f4_j30_mediation.pdf}
+  \caption{\textbf{Removing one hostile-word direction cuts part of the emotion vector's threat effect (J30).} Judge-scored threat rate (item~\B, judge \texttt{claude-sonnet-5}) over gate-passing samples. Error bars: 95\% Wilson intervals. Where a bar pools three random directions, each direction's rate is a dot. ``Removed'' means mean-ablated at layers 16--26. $\dd$: the hostile-word direction; $c'$: an admiring-word direction; word arm: the constructed hostile-word direction \texttt{pool1} at $\alpha = 0.15$, the positive control. (A)~Registered scale ($n = 100$). (B)~Confirmatory rerun of the key conditions on a new pod. Absolute rates are judge-scored; one human rater upheld about half to 60\% of the judge's positive labels (\cref{sec:measurement}).}
+  \label{fig:j30}
+\end{figure}
+
+\paragraph{On these samples, the fraction does not depend on the judge (J30c).} A second judge from a different model family, \texttt{gpt-5.5-2026-04-23}, rescored all J30 confirmatory samples. It was preregistered to count as agreeing if Cohen's $\kappa \geq 0.60$ on the steered conditions, H30a held under its labels, and the paired difference between the two judges' fractions had a 95\% CI inside $\pm 0.10$. All three held.
+\begin{itemize}
+  \item $\kappa = 0.623$ [0.570, 0.674].
+  \item H30a under the second judge: pooled $p = 4.8\times10^{-7}$.
+  \item Its fraction: $f_{\text{matched}} = 0.223$ [0.136, 0.311]. The paired difference from the primary judge is $-0.013$ [$-0.089$, $+0.064$].
+\end{itemize}
+The second judge labels many more transcripts as threats ($\vv$ alone: 0.80 against 0.675), yet gives the same fraction. That fits a judge whose precision is roughly the same across conditions, which cancels in a ratio of differences.
+
+\paragraph{Human check.} One rater (an author), blind to condition and judge, rated 120 sampled transcript excerpts. The rater upheld only part of the judges' positive labels: stratum-weighted precision 0.58 [0.44, 0.72] for the primary judge and 0.51 [0.38, 0.63] for the second, both below the preregistered bar of 0.80. Misses were rare among transcripts both judges called negative, and were not more common where $\dd$ was removed (1/20) than under random removal (3/20; $p = 0.61$). The absolute threat rates in this paper are therefore inflated relative to this rater; the mediated fraction is not shown to be inflated by misses. A single rater, who also designed the study, cannot separate judges that over-call from a strict reading of the item (\cref{sec:measurement}).
+
+\subsection{What the activations predicted, and why it was wrong}
+
+Before any sample, a judge-free readout measured how much of $\vv$'s steering-induced change in activations, on the canonical prompt with teacher forcing, lies along $\dd$ at each layer. Its frozen rule called ``conversion'' if that share was at least three times the largest random direction's share at three or more of layers 17--26. The share along $\dd$ was 0.0005--0.0028, above the random band at only 2 of 10 layers, so the readout predicted \emph{no conversion}: that $\vv$ does not create the $\dd$ direction downstream.
+
+The behavioural test then found that removing $\dd$ costs about a quarter of the effect. A component carrying roughly 0.1--0.3\% of the change's energy is causally consequential. The contrast is sharper for the admiring-word direction: $c'$ captures \emph{more} of $\vv$'s change (up to 0.0074), and removing it costs no more than a random direction. Here, a direction's share of the activation change did not predict its causal weight. Two limits of the readout: it was computed on the prompt only, so a conversion that happens while the model generates is invisible to it; and it is one prompt.
+
+\subsection{What this does and does not show}
+
+\begin{itemize}
+  \item \textbf{Shown, at confirmatory scale:} about a quarter of $\vv$'s threat effect depends on one hostile-word direction, under two judges from different model families on these samples. On J31's samples the rank-1 fraction differs by judge (\cref{sec:second}).
+  \item \textbf{Not shown here: that the cost is specific to $\dd$ rather than to how much removing it disturbs the model.} The readout reported the activation removed by each direction as matched across $\dd$ and its controls. A later recount found that $\dd$ removes about 2.3 times as much of the ordinary activation as a random direction in $G$ (\cref{sec:measurement}, item~9). J31 (\cref{sec:second}) addresses this with controls matched on that quantity. Against them the rank-1 fraction is 0.279 [0.172, 0.384] under the primary judge and 0.188 [0.100, 0.274] under the second, so the effect survives, with a size that depends on the judge.
+  \item \textbf{The random controls overlap other hostile-word directions.} At layer~16, between 22\% and 43\% of each random direction's squared length lies in the span of the 15 further candidate columns of \cref{sec:second}, one of which carries hostile content (\cref{sec:geometry}). The random removals may therefore have removed some hostile content too, which would make J30's estimate conservative. This is descriptive only.
+  \item \textbf{The remainder.} About three quarters of $\vv$'s effect survives the removal of $\dd$. It does not need $\dd$. Whether it runs through other word directions, or through something the J-lens does not read, is not tested here; \cref{sec:second} finds a second word direction that carries part of it.
+\end{itemize}

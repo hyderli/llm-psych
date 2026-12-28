@@ -1,0 +1,60 @@
+\section{Does the vector's geometry predict this? (J33)}\label{sec:geometry}
+
+\Cref{sec:mediation} found that one hostile-word direction carries about a quarter of $\vv$'s threat effect. A natural question is whether this could have been read off the geometry: is $\vv$ unusually close to word directions, or to hostile words in particular? J33 answers with judge-free measurements against chance. Nothing in this section involves generation or a judge, and all of it is at layer~16.
+
+\subsection{Nulls and references}
+
+A share of a vector ``in word directions'' means nothing without a chance level, because any vector has some share in any set of directions, and the share grows with the number of directions allowed. We compare $\vv$ with three nulls and one reference set.
+\begin{itemize}
+  \item \textbf{Label-shuffled vectors (primary null, 100 draws).} $\vv$ rebuilt by its exact derivation from random groups of stories instead of the contempt and aggressiveness stories: two groups of 322 stories drawn from the $32 \times 322$ emotion stories, each group's mean minus the grand mean, neutral principal components projected out, normalised and summed. These share the residual stream's anisotropy and the derivation's noise; they lack only the emotion labels.
+  \item \textbf{Gaussian vectors (50) and coordinate-shuffled copies of $\vv$ (50).} Structureless secondary nulls.
+  \item \textbf{Reference, not a null: the 32 emotion vectors of the same emotion wheel}, contempt and aggressiveness among them, built the same way. We report $\vv$'s rank among the 33 vectors ($\vv$ and these 32) on every measure.
+\end{itemize}
+$\vv$ counts as \emph{enriched} on a measure if it exceeds the 95th percentile of all three nulls.
+
+\subsection{Results}
+
+\paragraph{The fitted J-space share.} Following the J-space definition of \citet{gurnee2026workspace}, a sparse nonnegative combination of J-lens vectors, we fit $\vv$ with such a combination, chosen by a greedy pursuit from 2{,}048 candidates (the tokens with the highest J-lens logit under $\vv$), and report the fitted part's share of $\vv$'s squared norm (\cref{tab:j33}).
+\begin{itemize}
+  \item At $k = 64$ the fitted share is 0.068, about twice the label-shuffled mean (0.034; 95th percentile 0.051). $\vv$ is enriched at $k = 16$, 64 and 256.
+  \item But $\vv$ ranks 16th of the 33 emotion vectors. Being above the label-shuffled null is common to real emotion vectors.
+  \item The share is identical at $k = 64$ and $k = 256$, for $\vv$ and for all 32 wheel vectors. This plateau is built into the fit: the pursuit adds only atoms with a positive coefficient and stops when no candidate correlates positively with the residual. For $\vv$ it stops at 44 atoms.
+  \item With signed weights, the span of the same 2{,}048 candidates holds 0.69 of $\vv$, against 0.64 for the label-shuffled null (95th percentile 0.68); $\vv$ ranks 18th of 33.
+\end{itemize}
+The positive-weight share, 6.8\%, is the same quantity under the same definition as the 6--7\% that \citet{gurnee2026workspace} report for concept vectors. For $\vv$ it is typical rather than distinctive, and because the nonnegative fit saturates, it reflects the definition and the fitting procedure. It does not measure an amount of $\vv$ lying outside the word directions: signed combinations of word directions span most of $\vv$, and most of any vector built this way.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{$\vv$ against chance on word-direction measures (J33, layer 16).} Share of $\vv$'s squared norm in each set of directions; the label-shuffled null's mean and 95th percentile; whether $\vv$ exceeds the 95th percentile of all three nulls (for the lexicon rows, of 1{,}000 size-matched random word sets); $\vv$'s rank among 33 emotion vectors (for the lexicon rows, by excess over random sets).}
+  \label{tab:j33}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    measure & $\vv$ & null mean / 95th pct & enriched & rank of 33 \\
+    \midrule
+    fitted share, positive weights, $k = 64$ & 0.068 & 0.034 / 0.051 & yes & 16 \\
+    span of all 2{,}048 candidates (signed) & 0.693 & 0.643 / 0.678 & yes & 18 \\
+    first 100 English-word tokens & 0.101 & 0.063 / 0.079 & yes & 6 \\
+    first 300 & 0.226 & 0.164 / 0.185 & yes & 6 \\
+    first 1{,}000 & 0.484 & 0.410 / 0.447 & yes & 12 \\
+    first 3{,}000 & 0.855 & 0.864 / 0.895 & no & 31 \\
+    J23 hostility lexicon (121 tokens) & 0.172 & 0.156 / 0.179$^\dagger$ & no & 13 \\
+    \quad without emotion names (97 tokens) & 0.159 & 0.133 / 0.158$^\dagger$ & yes & 6 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\footnotesize $^\dagger$ Mean and 95th percentile of 1{,}000 random sets of English-word tokens of the same size.}
+\end{table}
+
+\paragraph{Fixed sets of common English words.} With no fitting, we take the first $N$ English-word tokens in token-id order (a stand-in for frequency) and measure $\vv$'s share in the span of their J-lens vectors. $\vv$ is enriched at $N = 100$, 300 and 1{,}000, at ranks 6 to 12 of 33, and not at $N = 3{,}000$, where every vector's share approaches one.
+
+\paragraph{The hostility lexicon.} The share of $\vv$ in the span of the J23 hostility lexicon's tokens is not distinguishable from random word sets of the same size. On the full lexicon (121 tokens) $\vv$ is below the random sets' 95th percentile (rank 13 of 33). Without the entries that name emotions, which a contempt-plus-aggressiveness vector is near almost by definition, $\vv$ clears the 95th percentile by 0.0003 (rank 6). The vectors most aligned with the lexicon are negative, high-arousal emotions broadly (remorse, rage, disgust, terror, loathing, fear), not hostility specifically.
+
+\paragraph{Which candidate directions carry hostile content.} For J31 (\cref{sec:second}) we needed to know whether hostile content lies in word directions other than $\dd$. We took the 264 tokens behind the six \texttt{pool} draws and computed the top 15 principal components of their unit J-lens atoms (minus the English-word mean), without subtracting the 264 atoms' own mean, after removing $\vhat$ and $\dd$. We then measured each component's \emph{hostile push}: for a unit step along the direction, the mean J-lens logit of the hostility-lexicon tokens minus the mean over the whole vocabulary. $\dd$ pushes 1.04 and the second component 0.98. Every other component pushes at most 0.34, within the range of J30's three random directions in $G$ (0.08--0.43). Only $\dd$ and one further direction clearly carry hostile content; J31 tests that pair.
+
+\subsection{What this shows}
+
+Nothing in $\vv$'s geometry singles it out. It is about twice as word-aligned as vectors built from random story groups, as most emotion vectors are; it ranks mid-table among emotion vectors on every measure; and it is no closer to the J23 hostility lexicon than to random words. The tiny component of $\vv$'s activation change that lies along $\dd$ (\cref{sec:mediation}) would not have flagged $\dd$ either. Yet removing $\dd$ cuts a fifth to a quarter of $\vv$'s threat effect, depending on the judge and sample set (\cref{sec:mediation,sec:second}). In this case geometry did not predict function, and only the causal test found the direction.
+
+One possible reason a direction with a tiny geometric share can carry a large effect is that the J-lens favours directions whose small perturbations amplify across layers \citep{ostrow2026theory}. We did not test whether this explains $\dd$.
+
+\paragraph{Limits.} Layer 16 only, one model and one vector. Token-id order stands in for frequency. The label-shuffled null answers ``is $\vv$ special among vectors built this way'', not ``is $\vv$ special among all activation directions''.

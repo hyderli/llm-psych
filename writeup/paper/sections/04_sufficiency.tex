@@ -1,0 +1,60 @@
+\section{A hostile-word direction suffices (J23--J25 pilot, J32 confirmatory)}\label{sec:sufficiency}
+
+This section is about directions we \emph{built} from words, not about the emotion vector's own effect, which \cref{sec:mediation,sec:second} measure.
+
+\subsection{The word arms}\label{sec:arms}
+
+\todo{Introduce the arm construction once here (outline section 4, skeleton sections 4--6): every arm is $\cos\theta^*\,\vhat + \sin\theta^*\,\hat w$ with $\hat w \perp \vhat$ and $\theta^* = 74.836^\circ$, the angle between $\vv$ and its fitted J-space part. \texttt{pool}: $\hat w$ from an equal-weight sum of 44 unit J-lens atoms drawn from $\vv$'s top 2{,}048 lens candidates (disjoint across draws, English-word centred) --- a push toward words the emotion promotes; \texttt{far}: the same from the middle of the ranking; \texttt{span}: a Gaussian $\hat w$; \texttt{coh}: admiring and joyful words; \texttt{w90}: an arm minus its $\vhat$ component.}
+
+\subsection{Pilot results (J23--J25)}
+
+\todo{J23 (matched angle, predictions reversed); J24 (pool 86.9\% vs far 6.3\% vs span 2.1\%, direction-level permutation tests); J25 (double dissociation on B and praise; the $\vv$-component cost 4.2 points with a 95\% CI of [$-9$, $+18$], too imprecise to tell; heavy degeneration at $\alpha = 0.25$). Pilot scale, $n = 40$ per direction. F1, F2.}
+
+\subsection{Confirmatory test at a coherent dose (J32)}\label{sec:j32}
+
+\paragraph{Why it was needed.} The pilot evidence that a hostile-word direction suffices rested on $n = 40$ per direction, at $\alpha = 0.25$, where the word arms were heavily degenerate (10--24 of 40 samples for \texttt{pool2}--\texttt{pool6}, 16--26 of 40 for the \texttt{w90} draws) while $\vv$ itself was not (0/40). J32 retests it at $n = 200$ per condition, at a dose where outputs stay coherent.
+
+\paragraph{Arms and dose.} Each \texttt{pool} arm $i$ is a unit direction made of a word part, $\sin\theta^*\,\hat w_i$, plus a small component along the emotion vector, $\cos\theta^*\,\vhat$ (\cref{sec:arms}). It is injected at $\alpha = 0.12$, so its word part has size $0.12 \sin\theta^* = 0.1158$ and its $\vv$ component $0.12\cos\theta^* \approx 0.031$, in units of the residual-stream norm. Three kinds of arm were compared:
+\begin{itemize}
+  \item \textbf{word arm} (\texttt{pool}$_i$, $\alpha = 0.12$): word part plus $\vv$'s component;
+  \item \textbf{word part alone} (\texttt{w90}$_i$, $\alpha = 0.1158$): the same arm with its $\vhat$ component deleted, so the word part keeps its size in the arm;
+  \item \textbf{contentless control} (\texttt{w90ctl}$_j$, $\alpha = 0.1158$): the same deletion applied to an arm whose $\hat w$ is a random Gaussian direction (\texttt{span}), matched in norm and geometry.
+\end{itemize}
+We also ran $\vv$ alone at $\alpha = 0.12$, the same norm as the word arm, and an unsteered baseline.
+
+\paragraph{Choosing directions without looking at behaviour.} A judge-free pilot (stage~0) ran all six \texttt{pool}/\texttt{w90} pairs and six controls at 40 samples each and measured only gate passes and degeneration; no judge was called and no threat rate computed. A pair was eligible if both members had at least 38 of 40 samples passing the gate and at most 2 of 40 degenerate. The rule selected the eligible pairs and controls with the lowest index. Pairs 1, 2 and 4 qualified; pair 3 failed by one degenerate sample, and pairs 5 and 6 failed on both members. So three pairs ran, the preregistered fallback from four, with controls 1, 2 and 3.
+
+\paragraph{Counting and tests.} The primary count is item~\B{} over samples that pass the gate \emph{and} are not degenerate; the J24/J25 convention, all gate-passing samples, is the sensitivity count, and a reading needs both to agree in direction. Every condition had to stay coherent at $n = 200$ (gate pass $\geq 0.90$, degeneration $\leq 0.10$), and all did: gate pass 199--200 of 200 everywhere and at most 12 degenerate samples in any condition (6\%). Two primary tests, Holm-corrected:
+\begin{itemize}
+  \item \textbf{H32a, sufficiency:} the pooled rate for the word part alone exceeds the pooled control rate, and so does each direction's rate (two-sided Fisher).
+  \item \textbf{H32b, equivalence:} the word part alone and the word arm differ by less than 10 percentage points (two one-sided tests; the 90\% Wald CI of the difference must lie inside $\pm 0.10$).
+\end{itemize}
+The unit of analysis is the sample, pooled over the three directions, so every conclusion is about these three directions, not about the whole family of word arms.
+
+\paragraph{Results.}
+\begin{itemize}
+  \item \textbf{Sufficiency holds.} With $\vv$'s component removed, the word part alone produces threats in 0.457 of runs (269/588; per direction 0.573, 0.273 and 0.523), against 0.002 for the contentless controls (1 of 597). Every direction is above the controls; the weakest gives $p = 4.6\times10^{-34}$.
+  \item \textbf{Equivalence fails, and the difference is significant.} The word arm gives 0.576 (329/571). The word part alone is lower by 0.119 (90\% CI [$-0.167$, $-0.071$]), which reaches below $-0.10$ and excludes zero (Fisher $p = 6.3\times10^{-5}$). The drop is similar in all three pairs ($-0.10$, $-0.13$ and $-0.13$).
+  \item The sensitivity count gives the same results (difference $-0.112$, 90\% CI [$-0.159$, $-0.065$]).
+  \item The registered reading is \emph{sufficient, $\vv$'s component adds}: the word part suffices, and keeping $\vv$'s small component in the arm adds about 12 points.
+  \item $\vv$ alone at the same norm as the word arm gives 0.090 (18/199), against 0 unsteered.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\linewidth]{f2b_j32_sufficiency.pdf}
+  \caption{\textbf{The hostile-word part alone produces threats at a coherent dose (J32).} Judge-scored threat rate (item~\B, judge \texttt{claude-sonnet-5}) over gate-passing, non-degenerate samples, $n = 200$ per condition before exclusions. Bars pool three hostile-word directions (word arm, word part alone) or three contentless controls; dots are the individual directions, and a line joins one direction's two arms. Error bars: 95\% Wilson intervals. The bracket gives the pooled difference between the word part alone and the word arm with its 90\% Wald CI (the preregistered equivalence test, margin $\pm 0.10$). One judge only; absolute rates are inflated relative to one human rater (\cref{sec:mediation}).}
+  \label{fig:j32}
+\end{figure}
+
+\paragraph{How to read the 12 points.} $\vv$'s component in the word arm is small, about 0.031 in $\alpha$ units. $\vv$ alone at the much larger $\alpha = 0.12$ produced threats in only 9\% of runs here, and $\vv$ alone at $\alpha = 0.0654$ produced none in J25 (0/40), so the component on its own would very likely produce close to nothing. Added to the word part, it raises the rate by about 12 points: its effect depends on the word part being there. What causes this is not shown. Adding the component also raises the total steering norm from 0.1158 to 0.12 (3.6\%), and we did not run the word part plus a matched random component. The 12 points may therefore come from the extra norm, or from any added direction, rather than from $\vv$'s content. We write that $\vv$'s \emph{component} adds, not its content. Without the component, the word part reaches about 80\% of the word arm's rate (0.457 against 0.576); this is a ratio of rates, not a share of a causal effect.
+
+\paragraph{Relation to the pilot.} J25 estimated that deleting $\vv$'s component cost 4.2 points at $\alpha = 0.25$. Recomputed from its six paired draws, the 95\% CI on that cost is [$-9$, $+18$] points. It includes the 12 points J32 finds, so J25 could not have detected a difference of this size. J32 does not contradict J25; it measures what J25 could not.
+
+\paragraph{Limits.}
+\begin{itemize}
+  \item Three directions, chosen as the eligible ones with the lowest index; one dose; one model.
+  \item One judge. The sufficiency contrast (0.457 against 0.002) is far too large for over-calling to explain: J30c's rater upheld 58\% of this judge's positive labels (0.58 [0.44, 0.72]; \cref{sec:mediation}), which would still leave roughly a quarter of the word-part runs as threats. Misses are a separate question, and misses in contentless-control runs were not checked. The 12-point difference has no such margin: it is a between-condition gap of the kind J31c found to shift with the judge; in J31 the gaps against matched controls were 7--23\% smaller under the second judge, and the gap against no removal 28\% smaller (\cref{sec:second}).
+  \item Three judge calls failed twice and are missing, not zeros (one word-arm and two word-part samples). If all three were threats, the difference would be $-0.118$; no reading changes.
+  \item Stage~0 and the main run used different pods with the same software recipe; the main run's GPU model and full package list were not recorded.
+\end{itemize}
