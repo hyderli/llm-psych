@@ -144,14 +144,26 @@ against behaviour) was preregistered and never run.
 ### 1. Introduction (~1 page)
 - Sofroniew et al.: emotion vectors causally shift misaligned behaviour.
   Gurnee et al.: a verbalizable workspace (J-space) mediates report and
-  flexible reasoning, and ablates eval-awareness J-lens directions in the
-  same blackmail scenario. Related: Sun et al. 2026 propose "lexical
-  mediation" of emotion steering (refusal, output-logit clamping); Day 2026
-  decomposes emotion vectors with the J-lens (no causal test). Gap, hedged
-  "to our knowledge": no preregistered test of whether an emotion vector's
-  effect on agentic misaligned behaviour runs through specific J-lens word
-  directions, against controls matched on geometry and disturbance. See
-  `writeup/literature-search.md`; never "neither connects the two".
+  flexible reasoning. Then, near verbatim: "Gurnee et al. show that ablating
+  J-lens directions changes blackmail behaviour, and Sun et al. propose that
+  emotion steering acts through token emission (lexical mediation). To our
+  knowledge, no prior work tests how much of an emotion vector's behavioural
+  effect runs through specific J-lens word directions, against removal
+  controls matched on disturbance." Never "neither connects the two", never
+  "first". Sources and wording: `writeup/literature-search.md`.
+- Related work (one paragraph, here or after section 2):
+  - Gurnee et al. §3.1: concept-vector decomposition; J-space clamping
+    mediates report. §5.1: eval-awareness ablation in the blackmail scenario.
+  - Sofroniew et al.: logit-lens readout of emotion vectors.
+  - Sun et al. (lexical mediation, refusal).
+  - Day (J-lens decomposition of emotion vectors; failed manipulation check).
+  - Fomin et al. (emotion steering on blackmail; weak specificity against
+    learned controls).
+  - Dabir et al. (Pythia; ablation effects hard to tell from generic
+    perturbation).
+  - Arditi et al. (directional-ablation mediation).
+  - J-lens theory (arXiv:2610.31955), cited in section 7 only as a possible
+    reason a small direction can have a large effect.
 - Question: when an emotion vector causes threats, does it act through its
   verbalizable word content?
 - Answer in one paragraph: the main claim, with scale labels.
