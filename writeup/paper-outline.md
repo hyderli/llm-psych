@@ -361,8 +361,10 @@ Each item: what went wrong, how it was caught, what replaced it.
   cross-environment caveat (torch 2.6 vs 2.8); the J32 main-run pod's GPU
   model and package list were not recorded (same recipe as stage 0, plan entry
   of 2026-12-26).
-- Multiple comparisons: each experiment's primary tests are corrected within
-  the experiment (Holm), not across the series. Every J-series experiment
+- Multiple comparisons: where an experiment has more than one primary test,
+  they are Holm-corrected within the experiment (J30's single primary, H30a,
+  is an intersection rule and needs none); nothing is corrected across the
+  series. Every J-series experiment
   reported here (J21-J33) was preregistered before its data; J21-J25 and J29
   ran at pilot scale (n = 20-100 per condition), and J33 is judge-free. The confirmatory results at n = 200 are J30, J31
   and J32, with the second-judge checks J30c and J31c. Post-hoc notes and the

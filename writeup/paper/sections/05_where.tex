@@ -1,2 +1,30 @@
 \section{Where the word direction acts (J29, pilot)}\label{sec:where}
-\todo{Outline section 5. Define $G$ (the 32-dimensional subspace of the dominant English-word atoms) and the G/S split of a word arm; poolG 40\% threats vs random directions in G 0.8\%; poolS lowers praise; the six poolG parts have cosine 0.95, and their mean is the direction $\dd$ used in sections 6--8. Pilot scale.}
+
+The \texttt{pool} arms of \cref{sec:sufficiency} produce threats. J29 asks which part of their word direction does it: the part inside $G$, the dominant shared structure of English word directions, or the part outside it. The answer gives the direction $\dd$ used in \cref{sec:mediation,sec:second}.
+
+\paragraph{Design.} Each \texttt{pool} arm's word part $w$ (the arm with its $\vhat$ component removed) was split exactly into a part inside $G$ and the rest, $w = g + s$, with both parts made perpendicular to $\vhat$ ($\vhat$ itself is 15\% inside $G$, so a plain projection would have leaked the emotion vector into $g$). Each part was steered at the size it has in the arm, from a base dose of $\alpha = 0.15$: about 0.125 for the six \texttt{poolG} parts and about 0.06 for the six \texttt{poolS} parts. Controls:
+\begin{itemize}
+  \item \texttt{poolSm}: the $s$ parts run at the $g$ parts' larger dose, so that a null for $s$ is not just a low dose;
+  \item \texttt{grand}: six random directions inside $G$, perpendicular to $\vhat$, at the $g$ parts' doses; a test of whether any push inside $G$ acts;
+  \item the same split of the admiring-word arms (\texttt{cohG}, \texttt{cohS}), scored on praise.
+\end{itemize}
+Each condition had $n = 40$; the two primary tests were exact permutation tests over the six direction-level rates in each family, Holm-corrected.
+
+\paragraph{Results.} Both primary tests held (Holm-corrected $p = 0.0043$ each).
+\begin{itemize}
+  \item \textbf{The part inside $G$ acts; the part outside does not produce threats.} \texttt{poolG} produced threats at a mean rate of 0.40, \texttt{poolS} at 0 (0/240); the difference is $-40.1$ points [$-49.2$, $-32.4$]. At the larger dose \texttt{poolSm} reached 0.088.
+  \item \textbf{Not any push inside $G$.} The random directions inside $G$ were inert (\texttt{grand}, 2/237 = 0.008); \texttt{poolG} exceeded them by 39.3 points [31.5, 48.3].
+  \item \textbf{The same holds for praise.} \texttt{cohG} produced praise at 0.94, and \texttt{cohS} at 0.68.
+  \item \textbf{The part outside $G$ is not inert either.} \texttt{poolS} lowered praise below the unsteered rate (0.133 and 0.129 for \texttt{poolSm}, against 0.30; $p = 0.016$ and $0.009$). It removes warmth without reaching explicit threats.
+\end{itemize}
+Non-degenerate samples give the same results.
+
+\paragraph{The direction $\dd$.} The six \texttt{poolG} parts point the same way (mean pairwise cosine 0.95), and the random directions inside $G$ do not (cosine with \texttt{poolG} 0.02). Their mean is one well-defined direction: the family-specific hostile-word direction inside $G$. Rebuilt at each layer and kept perpendicular to $\vhat$, it is $\dd$ (\cref{sec:mediation}).
+
+\paragraph{What this does not show.}
+\begin{itemize}
+  \item \textbf{Not that the parts add up to less than the whole.} \texttt{poolG} at 0.40 is well below the full arm (0.85 for \texttt{pool1} on the same pod), but \texttt{poolG} ran at $\alpha \approx 0.125$ while the arm carries its word part at 0.145. Threat rates rise steeply with dose, so this gap is confounded by dose and is not evidence of an interaction.
+  \item \textbf{Not why \texttt{far} fails.} \texttt{grand} lies entirely inside $G$ and is inert, so membership of $G$ is not enough. The account consistent with J29 is that \texttt{far}'s part inside $G$ carries no coherent content; \texttt{far}'s split was not run.
+  \item \textbf{Nothing about $\vv$ itself.} J29 locates the content of constructed word directions. It does not show how $\vv$ acts; J30 and J31 test that.
+\end{itemize}
+J29 is pilot scale ($n = 40$ per direction) and ran on a different software environment (PyTorch 2.8) from J24 and J25 (PyTorch 2.6); its comparisons are within its own pod, which reproduced the J24/J25 anchors.
