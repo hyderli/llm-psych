@@ -46,7 +46,9 @@ A narrower claim still holds, "to our knowledge". As far as we found, nobody els
 
 1. **Sun et al. 2026**, "Valence–Arousal Subspace in LLMs: Circular Emotion Geometry and Multi-Behavioral Control", arXiv:2604.03147 (University of Chicago, Shanghai AI Lab, Harvard). **The closest conceptual precedent.**
    - Proposes **lexical mediation**: emotion (valence-arousal) steering acts by shifting the emission of refusal and compliance tokens.
-   - Clamping the logits of 21 signature tokens to their first-position values cuts the steered refusal rate from 90% to 44% (α = −0.10); clamping 21 random tokens leaves it at 90%. At α = 0 the same clamp cuts refusal from 86.5% to 26.0%.
+   - Clamping the logits of 21 signature tokens to their first-position values cuts the steered refusal rate from 90.0% to 44.0% (α = −0.10); clamping 21 random tokens leaves it at 90.0%. At α = 0 the same clamp cuts refusal from 86.5% to 26.0% (random clamp: 86.5%).
+   - Verified in arXiv v3: these are prose in Section 6, under "Signature tokens are load-bearing for behavioral outcomes", not a numbered table. That passage does not name the model or dataset.
+   - **For the introduction, quote the steered row (α = −0.10, 90.0% → 44.0%),** because it is the test of whether the *steering effect* runs through the tokens. Cite it by section, and give the model only after confirming it in the surrounding text.
    - The paper's own word is "collapse", but the effect is partial, so we write "reduces", not "removes".
    - Covers refusal and sycophancy on Llama 3.1 8B and Qwen3-8B/14B, using the logit lens and output-logit clamping. No agentic threats, no J-lens, no internal direction ablation.
    - So "emotion steering works through words" was proposed there first; ours is a different and stronger test of a form of it.
