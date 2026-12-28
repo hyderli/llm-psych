@@ -144,8 +144,14 @@ against behaviour) was preregistered and never run.
 ### 1. Introduction (~1 page)
 - Sofroniew et al.: emotion vectors causally shift misaligned behaviour.
   Gurnee et al.: a verbalizable workspace (J-space) mediates report and
-  flexible reasoning. Neither connects the two (pending the literature
-  search; see the writing checklist).
+  flexible reasoning, and ablates eval-awareness J-lens directions in the
+  same blackmail scenario. Related: Sun et al. 2026 propose "lexical
+  mediation" of emotion steering (refusal, output-logit clamping); Day 2026
+  decomposes emotion vectors with the J-lens (no causal test). Gap, hedged
+  "to our knowledge": no preregistered test of whether an emotion vector's
+  effect on agentic misaligned behaviour runs through specific J-lens word
+  directions, against controls matched on geometry and disturbance. See
+  `writeup/literature-search.md`; never "neither connects the two".
 - Question: when an emotion vector causes threats, does it act through its
   verbalizable word content?
 - Answer in one paragraph: the main claim, with scale labels.
@@ -212,8 +218,10 @@ Each item: what went wrong, how it was caught, what replaced it.
    from a strict reading; a second rater would.
 8. **The fitted J-space share is set by the fitting method.** J33: the
    positive-weight pursuit stops at 44 atoms, so the share cannot grow with k;
-   signed combinations of the same candidate words span 0.69 of v. The "93%
-   outside J-space" reading was never a measurement.
+   signed combinations of the same candidate words span 0.69 of v. Our early
+   reading of v as "93% outside J-space" was never a measurement of an outside
+   share (the same figure appears in Gurnee et al. for concept vectors; do not
+   imply theirs is an artefact).
 9. **Random controls must match disturbance, not only geometry.** J30's
    readout called the removed activation "matched" across d and its random
    controls; d in fact removes 2.3× as much as a G-matched random direction
@@ -289,6 +297,8 @@ Each item: what went wrong, how it was caught, what replaced it.
   Lexicon alignment tracks negative, high-arousal emotions broadly.
 - Only two of the sixteen candidate hostile-word columns clearly carry
   hostile content: d and one more. J31 tests that pair (section 8).
+- Context: Ostrow et al. 2026 (J-lens favours directions that amplify across
+  layers); cite without claiming it explains d.
 - Point of the section: nothing in v's geometry singles it out, yet the
   causal test does. Geometry does not predict function here.
 
@@ -375,9 +385,9 @@ Each item: what went wrong, how it was caught, what replaced it.
 
 ## Writing checklist (no compute, no API spend)
 
-1. Literature search before any novelty claim; it sets how section 1 frames
-   the contributions. Check the Gurnee et al. citation and its J-space
-   definition.
+1. Literature search before any novelty claim: done 2026-12-28,
+   `writeup/literature-search.md` (citations and J-space definition checked;
+   section 1 updated).
 2. Scope sentence in the abstract and section 1 (see Scope above).
 3. Multiple-comparisons sentence in section 9.
 4. J32 environment gap in section 9 and the appendix.
