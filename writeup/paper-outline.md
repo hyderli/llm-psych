@@ -136,8 +136,9 @@ against behaviour) was preregistered and never run.
   - Neither judge is preferred: the second calls more threats, especially
     where directions are removed, and J30c's human check found its precision
     only slightly lower, with widely overlapping intervals.
-- **v's geometry is ordinary.** Among 33 emotion vectors, v ranks mid-table on
-  every J33 measure. Its excess over random story groups is shared by most
+- **v's geometry is ordinary.** Among 33 emotion vectors, v ranks between 6th
+  and 31st on every J33 measure, never in the top five. Never write "mid-table":
+  rank 6 is the top fifth. Its excess over random story groups is shared by most
   emotion vectors, and it is not distinguishable from random word sets on the
   J23 lexicon.
 

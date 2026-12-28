@@ -51,8 +51,8 @@ internal representation, not subjective experience.
   of the judges' threat labels on J30b's samples, so absolute threat rates are
   judge-scored and inflated; J31's samples have no human check.
 - v's geometry is ordinary: against vectors rebuilt from random story groups
-  it is about twice as word-aligned, like most emotion vectors, and mid-table
-  among 33 of them. The fitted "6.8% in J-space" is set by the fitting method
+  it is about twice as word-aligned, like most emotion vectors, and ranks
+  between 6th and 31st of 33 on every measure, never in the top five. The fitted "6.8% in J-space" is set by the fitting method
   (J33). Geometry does not predict the causal result.
 - A pre-generation readout predicted the wrong answer: share of activation
   change along a direction did not predict behavioral relevance (J-space
@@ -223,8 +223,8 @@ internal representation, not subjective experience.
   judge over-calling from a strict reading.
 - J33: the fitted share is 0.068 against 0.034 for random story groups, but
   the positive-weight fit stops at 44 atoms, and signed combinations of v's
-  candidate words span 0.69 of v (null 0.64). v ranks mid-table among 33
-  emotion vectors on every measure; not distinguishable from random word sets
+  candidate words span 0.69 of v (null 0.64). v ranks between 6th and 31st
+  of 33 emotion vectors on every measure, never in the top five; not distinguishable from random word sets
   on the J23 lexicon.
 - J33 part D: of 16 candidate hostile-word columns, only d and one more
   clearly carry hostile content. J31 tests that pair (Section 10c).
