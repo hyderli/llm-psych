@@ -14,6 +14,7 @@ Build, from the repo root:
 against the plan entries, and refuses to draw if any differ. It needs
 matplotlib only. `results/` is gitignored, so the figure PDFs are committed.
 
-Status (2026-12-28): sections 4 (J32 part), 6, 7 and 8 drafted; F2b, F4, F6, F7
-and F8 built. Everything else is a red `\todo{}` placeholder. Search for `TODO` before
-submission, including in `refs.bib`.
+Status (2026-12-28): abstract, sections 1-9 and the appendix drafted; F2b, F4,
+F6, F7 and F8 built. Remaining red `\todo{}` placeholders: authors, date,
+section 2's averaging detail, the preregistration-log URL. Search for `TODO`
+before submission, including in `refs.bib`.
