@@ -136,6 +136,17 @@ against behaviour) was preregistered and never run.
   - Neither judge is preferred: the second calls more threats, especially
     where directions are removed, and J30c's human check found its precision
     only slightly lower, with widely overlapping intervals.
+- **AI-safety implications (abstract, section 1 "Why this matters for safety",
+  section 9 "What this means for AI safety").** Scope every implication to this
+  model, vector and scenario and to steering-elicited behaviour. Allowed: readable
+  word directions carried part of the route, not most of it; a monitor watching
+  them would see a real but partial signal; the direction that mattered held
+  0.1-0.3% of the activation change and geometry did not flag it; targeted
+  removal cut two-fifths to a half without a general breakdown; judge-scored
+  misalignment rates may be overstated (judges labelled roughly 1.7-2x what one
+  human rater upheld); random controls can under-disturb. Never: that J-lens
+  monitoring "fails" or "misses half" in general, that the result transfers to
+  naturally arising emotion states, or that removal is a deployable mitigation.
 - **v's geometry is ordinary.** Among 33 emotion vectors, v ranks between 6th
   and 31st on every J33 measure, never in the top five. Never write "mid-table":
   rank 6 is the top fifth. Its excess over random story groups is shared by most

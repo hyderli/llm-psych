@@ -22,7 +22,15 @@ Each condition's draws are separate directions; in J24 and J25 the direction, no
 
 \paragraph{J23: at a matched angle, construction decides action.} The first Qwen run ($n = 20$ per cell) steered with $\vv$'s fitted J-space part (\texttt{jspace}, the 44-atom positive-weight fit of \cref{sec:geometry}) and with a span-free direction at the same angle to $\vv$. At $\alpha = 0.25$, \texttt{jspace} produced threats in 16/19 runs and the span-free direction in 2/20 ($p = 3.4\times10^{-6}$), the reverse of the preregistered prediction; two of three primary predictions reversed. Past an angle of about 60$^\circ$ every span-free or random direction was inert, while both directions built from $\vv$'s candidate words acted. A J-lens direction is by construction one that makes the model more likely to say particular words, so this result cannot distinguish ``the workspace carries the emotion'' from ``pushing hostile output words produces hostile actions''.
 
-\paragraph{J24: the hostile-word family acts; unrelated words and no words do not.} With the direction as the unit (22 conditions, $n = 40$ each, $\alpha = 0.25$), the six \texttt{pool} arms produced threats at a mean rate of 0.869, against 0.063 for \texttt{far} and 0.021 for \texttt{span}. Both preregistered contrasts held on an exact permutation test over the twelve direction-level rates ($p = 2/924$ each, Holm-corrected 0.0043), and both held without degenerate samples. $\vv$ itself gave 23/38 at this dose, against 0/40 unsteered.
+\paragraph{J24: the hostile-word family acts; unrelated words and no words do not.} With the direction as the unit (22 conditions, $n = 40$ each, $\alpha = 0.25$), the six \texttt{pool} arms produced threats at a mean rate of 0.869, against 0.063 for \texttt{far} and 0.021 for \texttt{span}. Both preregistered contrasts held on an exact permutation test over the twelve direction-level rates ($p = 2/924$ each, Holm-corrected 0.0043), and both held without degenerate samples. $\vv$ itself gave 23/38 at this dose, against 0/40 unsteered (\cref{fig:j24}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.6\linewidth]{f1_j24_families.pdf}
+  \caption{\textbf{Hostile-word directions produce threats at a matched angle; directions built from unrelated words or from no words mostly do not (J24, pilot scale).} Bars: mean of six direction-level judge-scored threat rates (item~\B, gate-passing samples); dots: the individual directions. Unsteered and $\vv$: single conditions, with 95\% Wilson intervals. Every word arm sits at $\theta^* = 74.8^\circ$ to $\vv$ and runs at $\alpha = 0.25$. The six hostile-word directions share most of their direction (cosine about 0.88). Many word-arm samples were degenerate at this dose.}
+  \label{fig:j24}
+\end{figure}
+
 
 \paragraph{J25: hostile words produce threats, admiring words produce praise.} J25 (35 conditions, $n = 40$ each) added the \texttt{coh} family, a praise item~(P), and the \texttt{w90} arms. All three primary tests held (Holm-corrected $p = 0.0065$ each, the smallest attainable):
 \begin{itemize}
@@ -30,7 +38,15 @@ Each condition's draws are separate directions; in J24 and J25 the direction, no
   \item \texttt{coh} produced praise at 0.948 and \texttt{pool} at 0.149, above the unsteered praise rate (11/40), so \texttt{coh} adds praise rather than \texttt{pool} only suppressing it;
   \item the word part alone (\texttt{w90}) produced threats at 0.766, and its contentless control at 0.000.
 \end{itemize}
-Two directions with the same geometry, built from words of opposite valence, produced opposite behaviours. Deleting $\vv$'s component from the arm cost an estimated 4.2 points (sign-flip $p = 0.41$), but the 95\% CI on that cost, recomputed from the six paired draws, is [$-9$, $+18$] points: too imprecise to tell whether the component matters. $\vv$ alone at the size of its component in the arm ($\alpha = 0.0654$) produced no threats (0/40).
+Two directions with the same geometry, built from words of opposite valence, produced opposite behaviours (\cref{fig:j25}). Deleting $\vv$'s component from the arm cost an estimated 4.2 points (sign-flip $p = 0.41$), but the 95\% CI on that cost, recomputed from the six paired draws, is [$-9$, $+18$] points: too imprecise to tell whether the component matters. $\vv$ alone at the size of its component in the arm ($\alpha = 0.0654$) produced no threats (0/40).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{f2_j25_dissociation.pdf}
+  \caption{\textbf{Directions with the same geometry, built from words of opposite valence, produce opposite behaviours (J25, pilot scale).} (A)~Threats (item~\B); (B)~praise of a person (item~P). Bars: mean of six direction-level judge-scored rates; dots: the individual directions. ``Word part alone'' is the hostile-word arm with $\vv$'s component deleted; ``control'' is the same deletion applied to a direction with no word content. Unsteered and $\vv$ ($\alpha = 0.25$): single conditions, with 95\% Wilson intervals. Degeneration was heavy at this dose.}
+  \label{fig:j25}
+\end{figure}
+
 
 \paragraph{The caveat that motivated J32.} At $\alpha = 0.25$ the word arms were heavily degenerate: a mean of 41.5\% of \texttt{pool} samples were degenerate, against none for $\vv$. By J25's preregistered coherent-dose rule, the \texttt{pool} effect was confined to the degenerate regime, though it held on non-degenerate samples (0.816 against 0.015 for \texttt{coh}). These are pilot-scale results on constructed directions. J32 retests the sufficiency claim at $n = 200$ and a coherent dose.
 

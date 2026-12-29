@@ -75,9 +75,17 @@ The second judge labels many more transcripts as threats ($\vv$ alone: 0.80 agai
 
 \subsection{What the activations predicted, and why it was wrong}
 
-Before any sample, a judge-free readout measured how much of $\vv$'s steering-induced change in activations, on the canonical prompt with teacher forcing, lies along $\dd$ at each layer. Its frozen rule called ``conversion'' if that share was at least three times the largest random direction's share at three or more of layers 17--26. The share along $\dd$ was 0.0005--0.0028, above the random band at only 2 of 10 layers, so the readout predicted \emph{no conversion}: that $\vv$ does not create the $\dd$ direction downstream.
+Before any sample, a judge-free readout measured how much of $\vv$'s steering-induced change in activations, on the canonical prompt with teacher forcing, lies along $\dd$ at each layer. Its frozen rule called ``conversion'' if that share was at least three times the largest random direction's share at three or more of layers 17--26. The share along $\dd$ was 0.0005--0.0028, above the random band at only 2 of 10 layers (\cref{fig:j30readout}B), so the readout predicted \emph{no conversion}: that $\vv$ does not create the $\dd$ direction downstream.
 
 The behavioural test then found that removing $\dd$ costs about a quarter of the effect. A component carrying roughly 0.1--0.3\% of the change's energy is causally consequential. The contrast is sharper for the admiring-word direction: $c'$ captures \emph{more} of $\vv$'s change (up to 0.0074), and removing it costs no more than a random direction. Here, a direction's share of the activation change did not predict its causal weight. Two limits of the readout: it was computed on the prompt only, so a conversion that happens while the model generates is invisible to it; and it is one prompt.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{f5_j30_readout.pdf}
+  \caption{\textbf{What J30's pre-generation readout saw (judge-free; canonical prompt, teacher-forced).} Share of the steering-induced change in activations that lies along $\dd$, along the admiring-word direction $c'$, and along the largest of three random directions, per layer. (A)~For the hostile-word arm, $\dd$ holds 71\% of the change at layer~16, falling to 3\% by layer~26. (B)~For $\vv$, $\dd$ holds 0.05--0.28\%, yet removing it costs about a quarter of $\vv$'s threat effect; $c'$ holds more, up to 0.74\%, and removing it costs no more than a random direction. Layer~16 is omitted in (B): every direction is perpendicular to $\vhat$ there by construction.}
+  \label{fig:j30readout}
+\end{figure}
+
 
 \subsection{What this does and does not show}
 

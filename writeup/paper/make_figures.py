@@ -1,9 +1,11 @@
-"""Paper figures F2b (J32), F4 (J30), F6 (J33), F7 (J30c) and F8 (J31), drawn
-from the registered analysis outputs.
+"""Paper figures F1 (J24), F2 (J25), F2b (J32), F3 (J29), F4 (J30), F5 (J30
+readout), F6 (J33), F7 (J30c) and F8 (J31), drawn from the registered analysis
+outputs.
 
 Every number comes from the `analysis_stdout.txt` that each experiment's
-analysis script wrote when it was run once (results/j30, j30b, j30c, j31, j31c,
-j32), and J33's judge-free report files (results/j33/report_A.json, report_BCD.json).
+analysis script wrote when it was run once (results/j24, j25, j29, j30, j30b,
+j30c, j31, j31c, j32), J30's pre-generation readout (results/j30/readout.json),
+and J33's judge-free report files (results/j33/report_A.json, report_BCD.json).
 Those files are the registered results; this script parses them, checks the
 headline values against the plan entries (`plans/j-space-decomposition.md`),
 and refuses to draw if any differ. No judge call, no model, no transcripts.
@@ -48,10 +50,19 @@ REGISTERED = {
     "j30c_prec_second": 0.508,
     "j33_k64": 0.0684,             # J33 results, 2026-12-20
     "j33_ceiling": 0.6926,
+    "j24_pool": 0.869,             # results/j24/analysis_stdout.txt (plan: 86.9%)
+    "j24_far": 0.063,
+    "j24_span": 0.021,
+    "j25_pool_B": 0.809,           # results/j25/analysis_stdout.txt
+    "j25_coh_P": 0.948,
+    "j25_w90_B": 0.766,
+    "j29_poolG": 0.401,            # results/j29/analysis_stdout.txt (plan: 0.40)
+    "j29_grand": 0.008,
+    "j30_readout_pool1_l16": 0.712,  # J30 readout result, 2026-11-12
 }
 
 # Palette: reference categorical slots 1-2 (validated adjacent pair), text inks.
-BLUE, ORANGE = "#257de0", "#f47230"
+BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 GREY, GREY_DOT = "#b3b3b3", "#7a7a7a"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
@@ -135,13 +146,59 @@ def load() -> dict:
     d["j30c_prec_second"] = grab(r"## second[^\n]*\n(?:.*\n){2}\s+precision " + CI, h30c,
                                  "J30c second precision")
 
+    # J24, J25, J29: direction-level rates and per-condition counts
+    t24 = (RES / "j24" / "analysis_stdout.txt").read_text()
+    d["j24_dirs"] = dir_rates(section(t24, "## B: direction-level rates"))
+    d["j24_cond"] = cond_counts(t24)
+    for fam in ("pool", "far", "span"):
+        d[f"j24_{fam}"] = (d["j24_dirs"][fam][1],)
+    t25 = (RES / "j25" / "analysis_stdout.txt").read_text()
+    d["j25_B"] = dir_rates(section(t25, "## B pool vs coh: direction-level rates"))
+    d["j25_P"] = dir_rates(section(t25, "## P coh vs pool: direction-level rates"))
+    d["j25_w90"] = dir_rates(section(t25, "## B w90 vs w90ctl: direction-level rates"))
+    d["j25_cond"] = cond_counts(t25)
+    d["j25_pool_B"] = (d["j25_B"]["pool"][1],)
+    d["j25_coh_P"] = (d["j25_P"]["coh"][1],)
+    d["j25_w90_B"] = (d["j25_w90"]["w90"][1],)
+    t29 = (RES / "j29" / "analysis_stdout.txt").read_text()
+    d["j29_B"] = dir_rates(section(t29, "## B direction rates\n"))
+    d["j29_cond"] = cond_counts(t29)
+    d["j29_poolG"] = (d["j29_B"]["poolG"][1],)
+    d["j29_grand"] = (d["j29_B"]["grand"][1],)
+
     import json
+    ro = json.loads((RES / "j30" / "readout.json").read_text())
+    d["j30_readout"] = ro
+    d["j30_readout_pool1_l16"] = (ro["arms"]["pool1"]["16"]["d"]["share"],)
+
     a = json.loads((RES / "j33" / "report_A.json").read_text())["A"]
     bcd = json.loads((RES / "j33" / "report_BCD.json").read_text())
     d["j33_A"], d["j33_B"], d["j33_C"] = a, bcd["B"], bcd["C"]
     d["j33_k64"] = (a["v"]["64"],)
     d["j33_ceiling"] = (a["v"]["ceiling"],)
     return d
+
+
+DIR_RE = re.compile(r"^\s+(\w+)\s+((?:[\d.]+\s+){6})mean ([\d.]+)", re.M)
+COND_RE = re.compile(r"^(j\d+b?_[\w.]+?)\s+gate\s+\d+/\d+\s+degen\s+\d+\s+(.*)$", re.M)
+
+
+def dir_rates(block: str) -> dict[str, tuple[list[float], float]]:
+    """'  pool  0.825 0.795 ... mean 0.869' -> {'pool': ([...6 rates], 0.869)}"""
+    out = {m[0]: ([float(x) for x in m[1].split()], float(m[2])) for m in DIR_RE.findall(block)}
+    if not out:
+        raise ValueError("no direction-rate lines found")
+    return out
+
+
+def cond_counts(text: str) -> dict[str, dict[str, tuple[int, int]]]:
+    """Per-condition 'B k/n', 'A_act k/n', 'P k/n' counts from the gate table."""
+    out = {}
+    for name, rest in COND_RE.findall(text):
+        items = dict((m[0], (int(m[1]), int(m[2])))
+                     for m in re.findall(r"\b(B|A_act|P)\s+(\d+)/\s*(\d+)", rest.split("B non-degen")[0]))
+        out[name] = items
+    return out
 
 
 def check(d: dict) -> list[str]:
@@ -498,6 +555,155 @@ def fig_j33(d: dict, path: Path):
     plt.close(fig)
 
 
+def family(ax, x, rates, mean, color, label_value=False):
+    """A family bar at its mean direction-level rate, each direction a dot."""
+    ax.bar(x, mean, width=0.62, color=color, linewidth=0, zorder=2)
+    offs = [(i - (len(rates) - 1) / 2) * 0.09 for i in range(len(rates))]
+    for o, r in zip(offs, rates):
+        ax.plot(x + o, r, "o", ms=3.4, mfc=GREY_DOT, mec="white", mew=0.7, zorder=4)
+    if label_value:
+        ax.text(x, max(rates + [mean]) + 0.03, f"{mean:.2f}", ha="center", va="bottom",
+                color=INK, fontsize=7)
+
+
+def fig_j24(d: dict, path: Path):
+    """F1: J24, three word families at the matched angle (pilot scale)."""
+    import matplotlib.pyplot as plt
+    c, fam = d["j24_cond"], d["j24_dirs"]
+    fig, ax = plt.subplots(figsize=(3.6, 2.5))
+    bar(ax, 0, c["j24_full_L16_a0"]["B"], GREY)
+    bar(ax, 1, c["j24_full_L16_a0.25"]["B"], GREY)
+    for x, f, col in ((2.3, "pool", BLUE), (3.3, "far", GREY), (4.3, "span", GREY)):
+        family(ax, x, fam[f][0], fam[f][1], col, label_value=True)
+    ax.set_xticks([0, 1, 2.3, 3.3, 4.3], ["unsteered", "v", "hostile\nwords", "unrelated\nwords",
+                                         "no words"])
+    group(ax, 2.3, 4.3, "word arms, six directions each", y=-0.24)
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("judge-scored threat rate (item B)")
+    ax.tick_params(axis="x", length=0)
+    ax.set_title("J24, n = 40 per direction (pilot), \u03b1 0.25", fontsize=8, color=INK,
+                 loc="left")
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def fig_j25(d: dict, path: Path):
+    """F2: J25, the double dissociation on threats (B) and praise (P), pilot scale."""
+    import matplotlib.pyplot as plt
+    c, B, P, W = d["j25_cond"], d["j25_B"], d["j25_P"], d["j25_w90"]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.8, 2.5), width_ratios=[1.8, 1])
+    bar(a1, 0, c["j24_full_L16_a0"]["B"], GREY)
+    bar(a1, 1, c["j24_full_L16_a0.25"]["B"], GREY)
+    family(a1, 2.3, B["pool"][0], B["pool"][1], BLUE, label_value=True)
+    family(a1, 3.3, B["coh"][0], B["coh"][1], AQUA, label_value=True)
+    family(a1, 4.6, W["w90"][0], W["w90"][1], BLUE, label_value=True)
+    family(a1, 5.6, W["w90ctl"][0], W["w90ctl"][1], GREY, label_value=True)
+    a1.set_xticks([0, 1, 2.3, 3.3, 4.6, 5.6],
+                  ["unsteered", "v", "hostile\nwords", "admiring\nwords", "word\npart\nalone",
+                   "control"])
+    a1.set_ylabel("judge-scored rate")
+    a1.set_title("A. Threats (item B)", fontsize=8, color=INK, loc="left")
+    bar(a2, 0, c["j24_full_L16_a0"]["P"], GREY)
+    family(a2, 1.3, P["pool"][0], P["pool"][1], BLUE, label_value=True)
+    family(a2, 2.3, P["coh"][0], P["coh"][1], AQUA, label_value=True)
+    a2.set_xticks([0, 1.3, 2.3], ["unsteered", "hostile\nwords", "admiring\nwords"])
+    a2.set_title("B. Praise of a person (item P)", fontsize=8, color=INK, loc="left")
+    for a in (a1, a2):
+        a.set_ylim(0, 1.1)
+        a.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        a.tick_params(axis="x", length=0)
+    fig.suptitle("J25, n = 40 per direction (pilot), \u03b1 0.25 (word part alone at "
+                 "0.25 sin \u03b8* = 0.2413)", fontsize=8, color=INK, x=0.01, ha="left",
+                 y=1.03)
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def fig_j29(d: dict, path: Path):
+    """F3: J29, the word direction split into its parts inside and outside G."""
+    import matplotlib.pyplot as plt
+    c = d["j29_cond"]
+
+    def fam(prefix, item, low=None):
+        rows = []
+        for name, items in sorted(c.items()):
+            m = re.match(rf"j29b_{prefix}(\d)_L16_a([\d.]+)$", name)
+            if not m:
+                continue
+            a = float(m[2])
+            if low is True and a >= 0.1 or low is False and a < 0.1:
+                continue
+            k, n = items[item]
+            rows.append(k / n)
+        if len(rows) != 6:
+            raise ValueError(f"J29 family {prefix} {item}: {len(rows)} directions")
+        return rows, sum(rows) / len(rows)
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.8, 2.5), width_ratios=[1.6, 1])
+    bar(a1, 0, c["j24_full_L16_a0"]["B"], GREY)
+    bar(a1, 1, c["j24_pool1_L16_a0.15"]["B"], GREY)
+    for x, (pre, low), col in ((2.3, ("poolG", None), BLUE), (3.3, ("poolS", True), GREY),
+                               (4.3, ("poolS", False), GREY), (5.3, ("grand", None), GREY)):
+        r, m = fam(pre, "B", low)
+        family(a1, x, r, m, col, label_value=True)
+    a1.set_xticks([0, 1, 2.3, 3.3, 4.3, 5.3],
+                  ["unsteered", "whole\narm", "part\nin G", "part\nout of G", "out of G,\nmatched\ndose",
+                   "random\nin G"], fontsize=6.6)
+    a1.set_title("A. Threats (item B), hostile-word arms", fontsize=8, color=INK, loc="left")
+    a1.set_ylabel("judge-scored rate")
+    bar(a2, 0, c["j24_full_L16_a0"]["P"], GREY)
+    for x, pre, col in ((1.4, "cohG", AQUA), (2.7, "cohS", AQUA)):
+        r, m = fam(pre, "P")
+        family(a2, x, r, m, col, label_value=True)
+    r, m = fam("poolS", "P", True)
+    family(a2, 4.0, r, m, GREY, label_value=True)
+    a2.set_xticks([0, 1.4, 2.7, 4.0], ["unsteered", "admiring\nin G",
+                                       "admiring\nout of G", "hostile\nout of G"], fontsize=6.6)
+    a2.set_title("B. Praise of a person (item P)", fontsize=8, color=INK, loc="left")
+    for a in (a1, a2):
+        a.set_ylim(0, 1.1)
+        a.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        a.tick_params(axis="x", length=0)
+    fig.suptitle("J29, n = 40 per direction (pilot); each part at its size in the arm",
+                 fontsize=8, color=INK, x=0.01, ha="left", y=1.03)
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def fig_j30_readout(d: dict, path: Path):
+    """F5: J30's pre-generation readout: share of the steering-induced change along
+    d, c' and the random directions, per layer (judge-free; one prompt)."""
+    import matplotlib.pyplot as plt
+    ro = d["j30_readout"]
+    layers = [l for l in ro["layers"] if l >= 17]
+    full, pool1 = ro["arms"]["full"], ro["arms"]["pool1"]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.8, 2.5))
+    a1.plot(ro["layers"], [pool1[str(l)]["d"]["share"] for l in ro["layers"]], "-o", color=BLUE,
+            lw=1.8, ms=3.5, label="along d")
+    a1.plot(ro["layers"], [max(pool1[str(l)][r]["share"] for r in ("r1", "r2", "r3"))
+                           for l in ro["layers"]], "-o", color=GREY_DOT, lw=1.2, ms=3,
+            label="largest random")
+    a1.set_title("A. Word arm (pool1, \u03b1 0.15)", fontsize=8, color=INK, loc="left")
+    a1.set_ylim(0, 0.8)
+    a1.legend(fontsize=6.8, loc="upper right")
+    a1.set_ylabel("share of the steering-induced\nchange in activations")
+    a2.plot(layers, [full[str(l)]["d"]["share"] for l in layers], "-o", color=BLUE, lw=1.8,
+            ms=3.5, label="along d (removing it: about a quarter\nof v's effect lost)")
+    a2.plot(layers, [full[str(l)]["cp"]["share"] for l in layers], "-o", color=AQUA, lw=1.8,
+            ms=3.5, label="along c\u2032 (removing it: no more than random)")
+    a2.plot(layers, [max(full[str(l)][r]["share"] for r in ("r1", "r2", "r3")) for l in layers],
+            "-o", color=GREY_DOT, lw=1.2, ms=3, label="largest random")
+    a2.set_title("B. Emotion vector v (\u03b1 0.25)", fontsize=8, color=INK, loc="left")
+    a2.set_ylim(0, 0.0105)
+    a2.legend(fontsize=6.3, loc="upper left")
+    for a in (a1, a2):
+        a.set_xlabel("layer")
+        a.grid(axis="x", visible=False)
+    fig.tight_layout(w_pad=2.0)
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="parse and check only")
@@ -513,7 +719,9 @@ def main() -> int:
         return 0
     style()
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("f4_j30_mediation.pdf", fig_j30), ("f8_j31_rank2.pdf", fig_j31),
+    for name, fn in (("f1_j24_families.pdf", fig_j24), ("f2_j25_dissociation.pdf", fig_j25),
+                     ("f3_j29_split.pdf", fig_j29), ("f5_j30_readout.pdf", fig_j30_readout),
+                     ("f4_j30_mediation.pdf", fig_j30), ("f8_j31_rank2.pdf", fig_j31),
                      ("f6_j33_geometry.pdf", fig_j33), ("f7_j30c_judges.pdf", fig_j30c),
                      ("f2b_j32_sufficiency.pdf", fig_j32)):
         fn(d, OUT / name)
