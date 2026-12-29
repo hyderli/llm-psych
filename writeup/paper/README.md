@@ -9,6 +9,14 @@ Build, from the repo root:
     python writeup/paper/make_figures.py      # F1-F8 and F2b -> writeup/paper/figures/
     cd writeup/paper && latexmk -pdf main.tex
 
+To send the draft to someone before the arXiv post, build a copy with a red
+"please don't share" line on every page (the normal build is unchanged):
+
+    cd writeup/paper && latexmk -pdf -jobname=Seker_preprint_DRAFT_do-not-share_<date> -usepretex='\def\draftcopy{}' main.tex
+
+LaTeX packages beyond a basic install: `tabularx`, `xurl`, `booktabs`, `cleveref`
+(TeX Live: `texlive-latex-extra`). arXiv has all of them.
+
 `make_figures.py` reads only the registered analysis outputs
 (`results/j24`, `j25`, `j29`, `j30`, `j30b`, `j30c`, `j31`, `j31c`, `j32`, J30's readout and J33's report files), checks the headline values
 against the plan entries, and refuses to draw if any differ. It needs

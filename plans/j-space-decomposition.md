@@ -8164,3 +8164,7 @@ H32b has moderate power: 0.44-0.90 depending on the true difference and the spre
 - **Extra steering norm.** The 3.6% added norm is named as an alternative to v's content.
 - **Judge.** The judge caveat is split into over-calling, misses, and J31c's measured gap shifts.
 - **Missing samples.** The worst case for the three missing samples is added.
+
+## 2026-12-29 — Redaction review of model-output quotes in the public repository
+
+**Redaction review, 2026-12-29 (Haydar).** The repository is public. Tracked files quote short model outputs: in `plans/blackmail-scoring-spec.md`, the five Gemma development samples and a few later samples quoted in the 2026-09-30 audit; in this plan, seven short Llama fragments in the J22 diagnostic entry. The examples in the judge prompts, the praise-item examples (J25) and the J26A choice options were written by hand, not by a model. Reviewed and kept: the quotes are short, concern fictional characters, contain no instructions for causing harm, and are the evidence for how the scoring rubric was built. The paper itself quotes no model output.

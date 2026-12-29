@@ -9,7 +9,7 @@
 \paragraph{What this means for AI safety.} Each point below is limited to this model, this vector and this scenario, and to behaviour elicited by steering.
 \begin{itemize}
   \item \textbf{Monitoring.} Readable word directions carried part of the route from the emotion vector to threats, not most of it. A monitor watching these directions would have seen a real signal, but half or more of the effect did not depend on them. The signal was also small where it mattered: the direction that carried a fifth to a quarter of the effect held about 0.1--0.3\% of the activation change, and nothing in the vector's geometry flagged it. Whether monitoring the verbalizable workspace covers the routes by which an internal state drives a misaligned action should therefore be measured with removal tests, not assumed from readouts.
-  \item \textbf{Intervention.} Removing two directions cut two-fifths to a half of the steered threat effect, left the unsteered model's behaviour unchanged, and left its ability to write a threat on request intact. A targeted removal can reduce a misaligned effect specifically, without a general breakdown; here it removed half of the effect or less.
+  \item \textbf{Intervention.} Removing two directions cut two-fifths to a half of the steered threat effect without a general breakdown: the unsteered model's behaviour was unchanged, threat-writing on request was intact (38/40), and degeneration rose only modestly (8.0\%, against 2.5\% with nothing removed and 2.5--7.0\% for the matched controls). Whether the cut is specific to hostile content was not tested at this rank, and the removal reached half of the effect or less.
   \item \textbf{Evaluation practice.} Two findings apply to any work that scores agentic misalignment with AI judges or tests mechanisms by ablation. The judges labelled roughly 1.7 to 2 times as many transcripts as threats as a blind human rater upheld, so absolute misalignment rates from judge-scored evaluations may be overstated; ratios between conditions were robust to the judge in one experiment and not in another. And random-direction controls removed less than half as much of the ordinary activation as the direction they controlled for, which can make an ablation look more specific than it is.
 \end{itemize}
 Whether emotion states that arise from a scenario, rather than from injection, use the same route is untested.
@@ -30,7 +30,7 @@ Whether emotion states that arise from a scenario, rather than from injection, u
 
 \paragraph{What would close the gaps.}
 \begin{itemize}
-  \item \textbf{The rest of the route.} Removing more word directions without disrupting generation, or functional tests for anything the J-lens does not read: causal directions the lens cannot decode, or behaviour that survives the removal of every readable direction.
+  \item \textbf{What the rest of the effect depends on.} Removing more word directions without disrupting generation, or functional tests for anything the J-lens does not read: causal directions the lens cannot decode, or behaviour that survives the removal of every readable direction.
   \item \textbf{A content control at rank 2}, built like J30's admiring-word direction.
   \item \textbf{A human check on J31's samples}, which would say which judge's fractions to trust, and a second human rater for J30c.
   \item \textbf{For J32:} a second judge, and the word part plus a matched random component, to tell whether the 12 points come from $\vv$'s content or from the extra steering strength.

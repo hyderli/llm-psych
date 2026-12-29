@@ -8,13 +8,18 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{seqsplit}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage{cleveref}
+% Review copy for people outside arXiv: a red "please don't share" line on every page.
+% Build it with: latexmk -pdf -jobname=<name> -usepretex='\def\draftcopy{}' main.tex
+\ifdefined\draftcopy
+  \usepackage{eso-pic}
+  \AddToShipoutPictureFG{\AtPageUpperLeft{\raisebox{-0.6in}{\makebox[\paperwidth]{\small\color{red}Draft of 29 December 2026, not yet public. Please don't share.}}}}
+\fi
 
 \graphicspath{{figures/}}
 
@@ -27,9 +32,9 @@
 % Draft markers: visible in the draft, must be gone before submission.
 \newcommand{\todo}[1]{\textcolor{red!70!black}{[TODO: #1]}}
 
-\title{Emotion steering through word directions: a preregistered decomposition of an emotion vector's threat behaviour with the Jacobian lens}
-\author{\todo{authors and affiliations, ordered by contribution}}
-\date{\todo{date}}
+\title{Emotion steering through word directions: a decomposition of an emotion vector's threat behaviour with the Jacobian lens}
+\author{Haydar Ali Seker\\ Independent researcher\\ \href{mailto:haydaraliseker@gmail.com}{\texttt{haydaraliseker@gmail.com}}}
+\date{January 2027}
 
 \begin{document}
 \maketitle
@@ -44,6 +49,7 @@
 \input{sections/07_geometry}
 \input{sections/08_second_direction}
 \input{sections/09_discussion}
+\input{sections/acknowledgements}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

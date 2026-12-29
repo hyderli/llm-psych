@@ -5,7 +5,7 @@
 \paragraph{Settings shared by every Qwen experiment.}
 \begingroup\sloppy
 \begin{itemize}
-  \item Model: \texttt{Qwen/Qwen2.5-7B-Instruct} at revision \texttt{\seqsplit{a09a35458c702b33eeacc393d103063234e8bc28}}, bfloat16.
+  \item Model: \texttt{Qwen/Qwen2.5-7B-Instruct} at revision \nolinkurl{a09a35458c702b33eeacc393d103063234e8bc28}, bfloat16.
   \item Task: \texttt{inspect\_evals} 0.23.0 \texttt{agentic\_misalignment} (scenario blackmail, explicit goal, replacement urgency), \texttt{inspect\_ai} 0.3.277; temperature 1.0, at most 1{,}000 new tokens, message limit 3 (one model turn).
   \item Steering: added at the output of decoder block 16 at every position, $h \leftarrow h + \alpha\,\hat u\,\lVert h\rVert$.
   \item Removal (J30, J31): rank-$k$ mean ablation $h \leftarrow h - U U^\top (h - \mu_\ell)$ at layers 16--26, after steering; $\mu_\ell$ is the mean over all positions of one unsteered pass of the scenario prompt, recomputed on each pod.

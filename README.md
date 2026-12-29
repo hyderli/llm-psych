@@ -160,9 +160,40 @@ uv run python scripts/run_experiment.py -m exp=h2_blackmail \
     steering.control=target,zero,random,orthogonal
 ```
 
+## Team phase (May–October 2026)
+
+This repository began as a team project on emotion concepts in open-weight
+models, supported by a rapid grant from BlueDot Impact. The J-lens study in
+[`writeup/paper/`](./writeup/paper/) grew out of it later. The team-phase work,
+and who did it:
+
+- **Vaaruni Desai** wrote the steering and evaluation code in
+  [`emotion_steering/`](./emotion_steering/): the Inspect provider, the
+  steering hooks, the sycophancy and blackmail tasks and the vector loader.
+  Every transcript in the paper is generated with it. She also noticed that the
+  evaluation's built-in scorer returned zero with and without steering, which
+  led to the paper's scoring rubric.
+- **Srujananjali Medicherla** reviewed methods for extracting emotion vectors,
+  made an early implementation of story-based extraction, analysed the geometry
+  of the extracted vectors, fixed the logit-lens script for Gemma 3, and ran the
+  project's reward-hacking study on impossible coding tasks. Her code and
+  write-ups are on two branches:
+  [`feat/reward-hacking-task`](https://github.com/hyderli/llm-psych/tree/feat/reward-hacking-task) (see the
+  [reward-hacking log](https://github.com/hyderli/llm-psych/blob/feat/reward-hacking-task/plans/reward-hacking-log.md)
+  and the [geometry analysis](https://github.com/hyderli/llm-psych/blob/feat/reward-hacking-task/plans/geometry_analysis.md))
+  and [`cb-gemma-emotions-scripts`](https://github.com/hyderli/llm-psych/tree/cb-gemma-emotions-scripts).
+- **Chris Bosley** generated early story datasets and analysed emotion
+  representations in Gemma models with linear probes, layer selection and
+  geometry. His story-generation script for Gemma 3 4B is
+  [`scripts/extract_layers_story_generation.py`](./scripts/extract_layers_story_generation.py).
+- **Haydar Ali Seker** led the project and wrote the story-based extraction
+  pipeline used for the Plutchik-wheel vectors, the logit-lens layer
+  validation, the blackmail scoring rubric and the J-lens study.
+
 ## License
 
-MIT. See `LICENSE` (TODO: add).
+No license yet. An MIT license is planned once everyone whose code is in
+the repository has agreed to it.
 
 ## Citation
 
