@@ -73,6 +73,18 @@ A narrower claim still holds, "to our knowledge". As far as we found, nobody els
   - Those ablation effects are "difficult to distinguish from more general residual-stream perturbations", the same concern our disturbance-matched controls address.
 - Optional: "Short Horizons and Sparse Concepts: a Mathematical View of the Readout in the J-lens" (arXiv:2608.25347), and "A Bag of Concepts? Testing Role-Filler Binding in the Verbalizable Workspace" (arXiv:2611.19176). In the second, workspace directions steer reports, but no binding effect is detected beyond strength-matched controls.
 
+## Reference check (2026-12-29)
+
+Every entry in `writeup/paper/refs.bib` was checked against the paper's own page (arXiv abstract or PDF, Transformer Circuits, the venue's site, or the project page). Corrections to this file:
+
+- **Dabir et al. (arXiv:2612.06539):** authors in arXiv order are Arjun Dabir, Michael Chan, Shanduojiao Jiang, Ailun Shen, Bangzishu Huang, Mohammed Mahfoud. The arXiv PDF states no venue, and the NeurIPS 2026 site lists the paper under several workshop entries. Cite it as an arXiv preprint, not as "NeurIPS 2026".
+- **Sun et al. (arXiv:2604.03147):** Lihao Sun, Lewen Yan, Xiaoya Lu, Andrew Lee, Jie Zhang, Jing Shao. Also a poster at the ICML 2026 Workshop on Mechanistic Interpretability (workshop, not main conference).
+- **Fomin et al. (arXiv:2606.30449):** full title "Internal-State Probes Read the Situation, Not the Action: Three Negative Results for Pre-Action Misalignment Monitoring"; Max Fomin, Elad David, Amit LeVi; published at the Second Workshop on Agents in the Wild (AIWILD) at ICML 2026.
+- **Ostrow et al. (arXiv:2610.31955):** Mitchell Ostrow, Daoyuan Qian, Toni J. B. Liu, Ila Fiete.
+- **Day:** Tristan Day, Apart Research Digital Minds Research Sprint project (August 2026); not peer-reviewed.
+- **Gurnee et al.** and **Sofroniew et al.:** 16 authors each, full lists in `refs.bib`.
+- **Not in this file before:** Lynch et al., "Agentic Misalignment: How LLMs Could Be Insider Threats", arXiv:2510.05179 (8 authors); Qwen Team, "Qwen2.5 Technical Report", arXiv:2412.15115; Arditi et al. is NeurIPS 2024 (main conference).
+
 ## What the introduction can and cannot say
 
 - **Cannot say** "neither connects the two", or "first" in any broad sense.
