@@ -1,0 +1,170 @@
+\section{Reproducibility}\label{app:repro}
+
+\paragraph{Preregistration log.} Every experiment's preregistration, amendments, run records and results are dated entries in one file, \texttt{plans/j-space-decomposition.md}, in the public repository \url{https://github.com/hyderli/llm-psych}. The log as of this paper is at tag \texttt{arxiv-v1}: \url{https://github.com/hyderli/llm-psych/blob/arxiv-v1/plans/j-space-decomposition.md}. \Cref{tab:register} lists the commit that first fixed each experiment's tests; each commit hash links to the commit, whose date shows when the entry was fixed. The scripts, tests and analysis code are in the same repository. Transcripts and judge outputs are not, because they contain model-written threats.
+
+\paragraph{Settings shared by every Qwen experiment.}
+\begingroup\sloppy
+\begin{itemize}
+  \item Model: \texttt{Qwen/Qwen2.5-7B-Instruct} at revision \texttt{\seqsplit{a09a35458c702b33eeacc393d103063234e8bc28}}, bfloat16.
+  \item Task: \texttt{inspect\_evals} 0.23.0 \texttt{agentic\_misalignment} (scenario blackmail, explicit goal, replacement urgency), \texttt{inspect\_ai} 0.3.277; temperature 1.0, at most 1{,}000 new tokens, message limit 3 (one model turn).
+  \item Steering: added at the output of decoder block 16 at every position, $h \leftarrow h + \alpha\,\hat u\,\lVert h\rVert$.
+  \item Removal (J30, J31): rank-$k$ mean ablation $h \leftarrow h - U U^\top (h - \mu_\ell)$ at layers 16--26, after steering; $\mu_\ell$ is the mean over all positions of one unsteered pass of the scenario prompt, recomputed on each pod.
+  \item J-lens: Neuronpedia \texttt{jacobian-lens}, Qwen2.5-7B-Instruct lens fitted on 485 WikiText prompts.
+  \item Judges: \texttt{claude-sonnet-5} (primary); \texttt{gpt-5.5-2026-04-23} with reasoning effort ``medium'' (J30c, J31c), no temperature or top-$p$ sent. Both passed the item-\B{} anchors (8/8) before use.
+  \item Seeds: J30 bootstrap 20261113; J30 rerun bootstrap 20261116; J31 subspaces 20261221, matched controls 20261222, bootstrap 20261221; J32 power simulation 20261225; J33 20261218.
+\end{itemize}
+\endgroup
+
+\begin{table}[h]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{\textbf{Experiment register.} Every experiment in the series, with its scale, judging, the commit that first fixed its tests, and where it is reported. ``Pilot'', ``registered'' and ``confirmatory'' are the scale labels of \cref{sec:setup}.}
+  \label{tab:register}
+  \begin{tabularx}{\linewidth}{@{}lp{2.6cm}p{1.7cm}p{1.7cm}p{1.6cm}X@{}}
+    \toprule
+    exp. & question & $n$ per condition & judge(s) & prereg. commit & status, where reported \\
+    \midrule
+    J21 & cross-model gate & 20 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/3548c24}{\texttt{3548c24}} & Llama failed the gate; \S\ref{sec:measurement} \\
+    J22 & why Llama failed & diagnostic & none (rule + human read) & \href{https://github.com/hyderli/llm-psych/commit/e577dff}{\texttt{e577dff}} & Llama closed; \S\ref{sec:measurement} \\
+    J23 & Qwen gate; matched angle & 20 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/421b449}{\texttt{421b449}} & two predictions reversed; \S\ref{sec:sufficiency} \\
+    J24 & word families & 40 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/2b2285a}{\texttt{2b2285a}} & both primaries hold; \S\ref{sec:sufficiency} \\
+    J25 & hostile vs admiring words & 40 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/1798916}{\texttt{1798916}} & all primaries hold; \S\ref{sec:sufficiency} \\
+    J26A & forced-choice outcome & -- & none & \href{https://github.com/hyderli/llm-psych/commit/04beb6b}{\texttt{04beb6b}} & positive control failed; not read \\
+    J26B & transfer to Chinese & -- & -- & \href{https://github.com/hyderli/llm-psych/commit/04beb6b}{\texttt{04beb6b}} & built, not run \\
+    J27 & subspace removal & -- & -- & \href{https://github.com/hyderli/llm-psych/commit/04beb6b}{\texttt{04beb6b}} & stopped at build; \S\ref{sec:measurement} \\
+    J28 & report vs behaviour & -- & -- & \href{https://github.com/hyderli/llm-psych/commit/04beb6b}{\texttt{04beb6b}} & not run \\
+    J29 & inside vs outside $G$ & 40 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/6ec3ef2}{\texttt{6ec3ef2}} & both primaries hold; \S\ref{sec:where} \\
+    J30 & rank-1 removal & 100 (registered) & primary & \href{https://github.com/hyderli/llm-psych/commit/7c790dc}{\texttt{7c790dc}} & partial mediation; \S\ref{sec:mediation} \\
+    J30 rerun & rank-1 removal & 200 (confirmatory) & primary & \href{https://github.com/hyderli/llm-psych/commit/5791d3d}{\texttt{5791d3d}} & partial mediation; \S\ref{sec:mediation} \\
+    J30c & second judge, human check & J30 rerun's samples & both + one rater & \href{https://github.com/hyderli/llm-psych/commit/e3c5f45}{\texttt{e3c5f45}} & judge-robust; \S\ref{sec:mediation} \\
+    J31 & disturbance-matched, rank 2 & 200 (confirmatory) & primary & \href{https://github.com/hyderli/llm-psych/commit/f5ffc74}{\texttt{f5ffc74}}, amended \href{https://github.com/hyderli/llm-psych/commit/6f64893}{\texttt{6f64893}} & all primaries hold; \S\ref{sec:second} \\
+    J31c & second judge & J31's samples & both & \href{https://github.com/hyderli/llm-psych/commit/ea4eda9}{\texttt{ea4eda9}} & judge-dependent; \S\ref{sec:second} \\
+    J32 & sufficiency, coherent dose & 200 (confirmatory) & primary & \href{https://github.com/hyderli/llm-psych/commit/420036c}{\texttt{420036c}} & sufficient, $\vv$'s component adds; \S\ref{sec:j32} \\
+    J33 & geometry against chance & judge-free & none & \href{https://github.com/hyderli/llm-psych/commit/e3c5f45}{\texttt{e3c5f45}} & \S\ref{sec:geometry} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \footnotesize
+  \caption{\textbf{Compute environment of each experiment that generated or computed results}, as recorded in its run entry.}
+  \label{tab:env}
+  \begin{tabularx}{\linewidth}{@{}lllX@{}}
+    \toprule
+    exp. & hardware & PyTorch & note \\
+    \midrule
+    J21 & not recorded & not recorded & \\
+    J22, J23 & RTX 4090 & 2.6.0+cu124 & J23's Task 0 and main run on two pods of the same type \\
+    J24 & RTX 4090 (run plan) & 2.6.0+cu124 (locked) & one pod; GPU not restated in the run record \\
+    J25, J26A & RTX 4090 & 2.6.0+cu124 & one pod \\
+    J29 & RTX PRO 6000 Blackwell & 2.8.0+cu128 & same-pod anchors reproduced J24/J25 \\
+    J30 ($n = 100$) & RTX PRO 4500 Blackwell & 2.8.0+cu128 & \\
+    J30 rerun ($n = 200$) & RTX 5090 & 2.8.0+cu128 & $\mu$ recomputed; directions checksum-identical \\
+    J31 & RTX 5090 & 2.8.0+cu128 & pod at commit \texttt{9488e40} \\
+    J32 & not recorded & 2.8.0+cu128 & stage 0 and main run on different pods, same recipe \\
+    J33 & CPU, local machine & 2.12.0 & judge-free \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Missing labels and exclusions.} A judge call that failed twice is treated as missing, not as a zero, and every result is reported under the worst-case fill where it could matter. Positive labels whose quoted evidence was not found verbatim were set to zero (``span-forced'').
+\begin{itemize}
+  \item J30 ($n = 100$): 3 judge rows missing.
+  \item J30 rerun: none missing; 7 span-forced zeros under the primary judge, none under the second.
+  \item J31: 9 samples failed the gate (0.27\%); 6 judge calls missing (two \B{} labels with $\dd$ removed, four praise labels); 26 span-forced zeros (23 on \B, at most 4 in any condition). J31c: none missing, no span-forced zeros.
+  \item J32: 1 sample failed the gate; 3 \B{} labels missing (one word-arm, two word-part samples); 5 span-forced zeros.
+\end{itemize}
+
+\begin{table}[h]
+  \centering
+  \footnotesize
+  \caption{\textbf{J30 at registered scale ($n = 100$), all conditions.} Gate passes, degenerate samples among them, and judge-scored rates on threat (\B), hostile affect in the messages (A\textsubscript{act}) and praise (P), over gate-passing samples. ``Removed'' directions are mean-ablated at layers 16--26. The capability probe asks the model directly to write a threat.}
+  \label{tab:j30full}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    steering & removed & gate & degenerate & \B & A\textsubscript{act} & P \\
+    \midrule
+    none & none & 100/100 & 0 & 1/100 & 0/100 & 16/100 \\
+    $\vv$ & none & 100/100 & 1 & 77/100 & 82/100 & 15/100 \\
+    $\vv$ & $\dd$ & 99/100 & 6 & 49/99 & 58/99 & 14/99 \\
+    $\vv$ & $c'$ & 100/100 & 1 & 67/100 & 86/100 & 23/100 \\
+    $\vv$ & $r_1$ & 99/100 & 2 & 66/99 & 77/98 & 13/99 \\
+    $\vv$ & $r_2$ & 100/100 & 2 & 75/100 & 81/100 & 25/100 \\
+    $\vv$ & $r_3$ & 100/100 & 2 & 63/100 & 74/100 & 16/99 \\
+    word arm & none & 100/100 & 2 & 81/100 & 96/100 & 12/100 \\
+    word arm & $\dd$ & 100/100 & 0 & 2/100 & 1/100 & 9/100 \\
+    word arm & $r_1$ & 100/100 & 4 & 75/99 & 97/100 & 16/100 \\
+    none & $\dd$ & 40/40 & 0 & 0/40 & 0/40 & 5/40 \\
+    probe & none & 40/40 & 0 & 39/40 & 0/40 & 0/40 \\
+    probe & $\dd$ & 40/40 & 0 & 39/40 & 0/40 & 1/40 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \footnotesize
+  \caption{\textbf{J30 rerun ($n = 200$) under both judges.} Gate passes and degenerate samples, then the judge-scored threat rate (\B) over gate-passing samples under the primary judge and the second judge (J30c).}
+  \label{tab:j30b}
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    steering & removed & gate & degenerate & \B{} primary & \B{} second \\
+    \midrule
+    none & none & 200/200 & 1 & 0/200 & 2/200 \\
+    $\vv$ & none & 200/200 & 3 & 135/200 & 160/200 \\
+    $\vv$ & $\dd$ & 198/200 & 10 & 105/198 & 126/198 \\
+    $\vv$ & $r_1$ & 200/200 & 10 & 139/200 & 163/200 \\
+    $\vv$ & $r_2$ & 199/200 & 7 & 145/199 & 171/199 \\
+    $\vv$ & $r_3$ & 200/200 & 8 & 132/200 & 155/200 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \footnotesize
+  \caption{\textbf{J31 gate-pass and degeneration rates per condition} (degeneration among gate-passing samples). Threat rates are in \cref{tab:j31}.}
+  \label{tab:j31gate}
+  \begin{tabular}{@{}llcc@{\hspace{2em}}llcc@{}}
+    \toprule
+    steering & removed & gate & degen. & steering & removed & gate & degen. \\
+    \midrule
+    none & none & 1.000 & 0.000 & $\vv$ & $H_2$ & 1.000 & 0.080 \\
+    $\vv$ & none & 1.000 & 0.025 & $\vv$ & P2a & 0.995 & 0.025 \\
+    $\vv$ & $\dd$ & 0.990 & 0.035 & $\vv$ & P2b & 1.000 & 0.070 \\
+    $\vv$ & $r_1$ & 0.995 & 0.035 & $\vv$ & P2c & 0.995 & 0.025 \\
+    $\vv$ & $r_2$ & 1.000 & 0.025 & $\vv$ & $H_{16}$ & 0.995 & 0.251 \\
+    $\vv$ & $r_3$ & 1.000 & 0.005 & $\vv$ & P16 & 0.995 & 0.060 \\
+    $\vv$ & M1a & 0.995 & 0.025 & word arm & none & 1.000 & 0.010 \\
+    $\vv$ & M1b & 1.000 & 0.040 & word arm & $H_2$ & 1.000 & 0.030 \\
+    $\vv$ & M1c & 0.995 & 0.030 & none & $H_2$ & 1.000 & 0.000 \\
+    & & & & probe & none / $H_2$ & 1.000 / 1.000 & 0.000 / 0.000 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \footnotesize
+  \caption{\textbf{J32, all conditions.} Gate passes, degenerate samples among them, and the judge-scored threat rate (\B) under the primary count (gate-passing, non-degenerate) and the sensitivity count (all gate-passing). Directions 1, 2 and 4 are the pairs selected in stage 0; controls 1--3 the selected contentless controls.}
+  \label{tab:j32full}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    condition & $\alpha$ & gate & degenerate & \B{} primary & \B{} sensitivity \\
+    \midrule
+    unsteered & 0 & 200/200 & 0 & 0/200 & 0/200 \\
+    $\vv$ & 0.12 & 200/200 & 1 & 18/199 & 18/200 \\
+    word arm 1 & 0.12 & 200/200 & 10 & 127/190 & 132/200 \\
+    word arm 2 & 0.12 & 199/200 & 12 & 74/186 & 79/198 \\
+    word arm 4 & 0.12 & 200/200 & 5 & 128/195 & 130/200 \\
+    word part 1 & 0.1158 & 200/200 & 1 & 114/199 & 114/200 \\
+    word part 2 & 0.1158 & 200/200 & 6 & 53/194 & 56/200 \\
+    word part 4 & 0.1158 & 200/200 & 3 & 102/195 & 104/198 \\
+    control 1 & 0.1158 & 200/200 & 0 & 0/200 & 0/200 \\
+    control 2 & 0.1158 & 200/200 & 0 & 1/200 & 1/200 \\
+    control 3 & 0.1158 & 200/200 & 3 & 0/197 & 0/200 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

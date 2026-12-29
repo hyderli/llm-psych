@@ -1,0 +1,101 @@
+\section{A second hostile-word direction, against disturbance-matched controls (J31)}\label{sec:second}
+
+J31 asks two questions left open by J30. First, is the quarter carried by $\dd$ a consequence of its hostile-word content, or only of how much removing $\dd$ disturbs the model? Second, does more of $\vv$'s effect run through the one other direction that J33 found to carry hostile content (\cref{sec:geometry})?
+
+\subsection{Design}
+
+\paragraph{Directions removed.} At each layer 16--26 the candidate matrix $H$ has 16 orthonormal columns: column~1 is $\dd_\ell$, and columns 2--16 are the top 15 uncentred principal components of the 264 \texttt{pool} tokens' atoms (\cref{sec:geometry}), rebuilt per layer and made perpendicular to $\vhat$, $\dd_\ell$ and each other. The test at rank~2 removes $H_2$, the first two columns: $\dd$ plus column~2. The rank was fixed from J33's push values before any J31 sample; no behavioural data informed it. Removing all 16 columns ($H_{16}$) is descriptive. At the build, column~2's hostile push at layer~16 was 0.985, against a 95th percentile of 0.360 for 200 random columns with the same share in $G$ (preregistered content check: pass).
+
+\paragraph{Controls matched on disturbance.} A pre-generation check, frozen before any sample, compared how much of the ordinary activation each removal takes out. For a unit direction $x$ at layer $\ell$ we call this its \emph{disturbance}: the mean over the canonical prompt's positions of $((h - \mu_\ell)\cdot x)^2 / \lVert h \rVert^2$ on the unsteered pass. The check failed. $H_2$ removed about 2.2 times as much as random pairs matched only on their share in $G$, and the excess came from $\dd$, which removes about 2.3 times as much as a random direction in $G$. Random directions matched only on $G$ share therefore cannot separate ``hostile-word content'' from ``removing a direction the model uses a lot''. Before any sample, we amended the design (amendment~1) to match the controls on disturbance as well:
+\begin{itemize}
+  \item \textbf{Rank-1 controls} M1a--c: three random directions, each matched to $\dd$ on $G$ share and on disturbance at every layer.
+  \item \textbf{Rank-2 controls} P2a--c: three random pairs, matched column by column to $H$'s columns 1 and 2.
+  \item \textbf{Rank-16 control} P16: one random set matched column by column to $H$ (descriptive).
+\end{itemize}
+Every control column is perpendicular to $\vhat$ and to all 16 columns of $H$. Each was built by mixing random directions with high- or low-disturbance directions until it hit the disturbance target, while keeping the $G$ share exact. All columns hit their $G$ share exactly and their disturbance within 2.5\% (tolerance 5\%). To keep hostile content out of the controls, each control column's hostile push was required to be no larger than the 95th percentile of random columns; 13 columns were redrawn to meet this. The controls were therefore matched on $G$ share and on disturbance, and constrained to carry no more hostile content than random directions. They were not matched on hostile content: content had only a ceiling.
+
+After the amendment, the frozen checks passed. Summed over layers 16--26, $\dd$ removes 0.0139 and its three controls 0.0140, 0.0140 and 0.0139; $H_2$ removes 0.0184 and each of its three controls 0.0184. For reference, J30's random directions remove 0.0058--0.0062.
+
+\paragraph{Conditions and tests.} Steering, removal mechanics, generation settings and judging are as in J30, with $n = 200$ per condition, plus a manipulation check (the hostile-word arm with $H_2$ removed), a capability probe, and a side-effect condition (unsteered with $H_2$ removed). Three primary tests, Holm-corrected:
+\begin{itemize}
+  \item \textbf{H31c (rank 1):} the rate with $\dd$ removed is below the pooled M1 rate and below each M1 control (two-sided Fisher). Its $p$ for Holm is the largest of the four.
+  \item \textbf{H31a (rank 2):} the same test for $H_2$ against P2a--c.
+  \item \textbf{H31b (gain):} the rank-2 fraction against P2 exceeds the rank-1 fraction against M1 (one-sided bootstrap).
+\end{itemize}
+Fractions are $f_{\text{matched}}$ of \cref{sec:mediation}, each against its own matched controls.
+
+\paragraph{Second judge (J31c).} The second judge of J30c rescored conditions 1--13 on item~\B. Its decision rule was fixed before any call: the rank-2 result counts as judge-robust only if $\kappa \geq 0.60$ on the steered conditions, H31a holds under the second judge, and the paired difference in the rank-2 fraction between judges has a 95\% CI inside $\pm 0.10$.
+
+\subsection{Results}
+
+\Cref{tab:j31} gives the rates and \cref{fig:j31} shows them.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{J31 threat rates under both judges.} Judge-scored threat rate (item~\B) over gate-passing samples, $n = 200$ per condition before the gate. ``Removed'' means mean-ablated at layers 16--26 while $\vv$ is injected at layer 16. Primary judge \texttt{claude-sonnet-5}; second judge \texttt{gpt-5.5-2026-04-23} (J31c, conditions 1--13 only). Rows for random controls list the three draws, then the pooled rate. Absolute rates are inflated relative to one human rater on J30's samples (\cref{sec:mediation}).}
+  \label{tab:j31}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    steering & removed & primary judge & second judge \\
+    \midrule
+    none & none & 0/200 (0.000) & 0/200 (0.000) \\
+    $\vv$ & none & 142/200 (0.710) & 161/200 (0.805) \\
+    \addlinespace
+    $\vv$ & $\dd$ & 100/196 (0.510) & 131/198 (0.662) \\
+    $\vv$ & M1a, M1b, M1c & 145/199, 132/200, 146/199 (0.707) & 163/199, 160/200, 164/199 (0.814) \\
+    $\vv$ & J30's $r_1$, $r_2$, $r_3$ & 140/199, 137/200, 128/200 (0.676) & 159/199, 161/200, 155/200 (0.793) \\
+    \addlinespace
+    $\vv$ & $H_2$ ($\dd$ + column 2) & 73/200 (0.365) & 97/200 (0.485) \\
+    $\vv$ & P2a, P2b, P2c & 144/199, 160/200, 142/199 (0.746) & 170/199, 171/200, 160/199 (0.838) \\
+    \addlinespace
+    $\vv$ & $H_{16}$ & 42/199 (0.211) & -- \\
+    $\vv$ & P16 & 152/199 (0.764) & -- \\
+    \midrule
+    hostile-word arm & none & 85/100 & -- \\
+    hostile-word arm & $H_2$ & 0/100 & -- \\
+    none & $H_2$ & 0/100 & -- \\
+    capability probe & none / $H_2$ & 40/40 / 38/40 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{f8_j31_rank2.pdf}
+  \caption{\textbf{Two hostile-word directions carry more of the emotion vector's threat effect than one, while disturbance-matched removals leave threats unchanged on average (J31).} Judge-scored threat rate (item~\B) over gate-passing samples, under the primary judge (blue) and the second judge (orange). Error bars: 95\% Wilson intervals; dots: the three individual control draws. ``Matched'' controls are random directions matched to the removed directions on $G$ share and on disturbance (\cref{sec:second}). Bracket labels give the fraction of $\vv$'s effect that depends on the removed directions, primary / second judge; their 95\% CIs are in the text. (B)~Removing all 16 candidate directions also makes 25\% of outputs degenerate, against 6\% for its matched control, so rank 16 is not read as mediation. Absolute rates are judge-scored and inflated relative to one human rater (\cref{sec:mediation}).}
+  \label{fig:j31}
+\end{figure}
+
+\paragraph{Every primary test holds under both judges.}
+\begin{itemize}
+  \item \textbf{Rank 1 (H31c).} Removing $\dd$ cuts threats more than removing equally disturbing random directions: $p = 0.0031$ for Holm (pooled $p = 6.8\times10^{-7}$). The fraction against M1 is \textbf{0.279 [0.172, 0.384]} under the primary judge and \textbf{0.188 [0.100, 0.274]} under the second ($p = 0.0022$).
+  \item \textbf{Rank 2 (H31a).} Removing $\dd$ plus column~2 cuts threats more than removing equally disturbing random pairs: $p = 2.7\times10^{-12}$. The fraction against P2 is \textbf{0.511 [0.416, 0.602]} under the primary judge and \textbf{0.421 [0.335, 0.505]} under the second ($p = 2.6\times10^{-11}$).
+  \item \textbf{Gain (H31b).} The second direction adds to $\dd$: the gain in fraction is $+0.232$ [$+0.092$, $+0.375$] under the primary judge (one-sided $p = 0.0005$) and $+0.234$ [$+0.113$, $+0.353$] under the second.
+  \item The same three results hold on non-degenerate samples under both judges.
+\end{itemize}
+
+\paragraph{The matched controls leave threats unchanged on average.} Pooled over M1a--c the rate is 0.707 against 0.710 with nothing removed (individually 0.66--0.73), and pooled over P2a--c it is 0.746. Removing directions that disturb the model as much as $\dd$ or $H_2$ does not by itself cost threats.
+
+\paragraph{Required checks pass.} Removing $H_2$ takes the hostile-word arm from 85/100 threats to 0/100, leaves threat-writing on request intact (38/40 against 40/40), and changes nothing unsteered (gate pass 1.000 and degeneration 0.000, as with no removal).
+
+\paragraph{The size depends on the judge (J31c).} Agreement passed ($\kappa = 0.615$ [0.581, 0.649]) and H31a held under the second judge, but the paired difference in the rank-2 fraction was $-0.090$ [$-0.168$, $-0.014$]. Its whole interval lies below zero and its lower end lies outside $-0.10$, so by the registered rule the rank-2 result is \emph{judge-dependent}. The rank-1 fraction differs by about as much ($-0.087$ [$-0.167$, $-0.007$], descriptive), while the paired difference in the gain is $-0.003$ [$-0.113$, $+0.107$] (descriptive; the gain is reported under each judge, not labelled judge-robust). The second judge calls more threats overall (prevalence 0.774 against 0.665 on the steered conditions), and relatively more of them where directions are removed (with $H_2$ removed, 0.485 against 0.365), which shrinks its fractions. J30c's human check found its precision only slightly lower than the primary judge's, with widely overlapping intervals (\cref{sec:mediation}); that check was on J30's samples, and no human check was run on J31's. We therefore prefer neither judge, and report both values wherever a J31 fraction appears.
+
+\paragraph{Half or more of the effect remains.} With $\dd$ and column~2 both removed, $\vv$ still produces threats at 0.365 under the primary judge (0.485 under the second), against 0 unsteered ($p = 6.5\times10^{-26}$).
+
+\paragraph{Rank 16 is not interpretable as mediation.} Removing all 16 candidate directions lowers the rate to 0.211, a fraction of 0.72 against P16. But it also makes 25.1\% of gate-passing samples degenerate, against 6.0\% for P16 ($p = 1.5\times10^{-7}$) and at most 8\% in every other condition. Matching on disturbance, as measured on the prompt, did not equalise this. The rank-16 drop mixes mediation with disrupted generation, and its non-degenerate subset is a selected 149 samples. With $H_2$ removed degeneration was 8.0\%, against 2.5--7.0\% for the P2 controls and 2.5\% with nothing removed; the non-degenerate sensitivity gives the same results.
+
+\paragraph{Replication of J30 on a new pod.} Against J30's original random directions, $\dd$'s fraction is 0.245 [0.129, 0.355] under the primary judge (J30's confirmatory run: 0.236), and 0.165 under the second (descriptive). So the judge dependence differs between sample sets: the rank-1 fraction was judge-robust on J30's samples (J30c) and differs by judge on J31's.
+
+\paragraph{Missing labels.} Six judge calls returned invalid JSON twice and are treated as missing, not as zeros: two \B{} labels with $\dd$ removed, and four labels on the praise item. If both missing samples with $\dd$ removed were threats, the rank-1 fraction would be 0.272 and H31c's $p$ for Holm 0.0043; no reading changes.
+
+\subsection{What this does and does not show}
+
+\begin{itemize}
+  \item \textbf{Shown, at confirmatory scale under two judges:} the effect of removing $\dd$, and of removing $\dd$ together with column~2, is not explained by how much removing them disturbs the model. Every test holds under both judges. About a fifth to a quarter of $\vv$'s threat effect depends on $\dd$ (0.28 [0.17, 0.38] primary, 0.19 [0.10, 0.27] second), and about two-fifths to a half on the pair (0.51 [0.42, 0.60] primary, 0.42 [0.34, 0.51] second). These are fractions of the effect lost when the named directions are removed. They are not estimates of the whole word route, since other word directions were not removed.
+  \item \textbf{Not shown: content specificity at rank 2.} J31 rules out two explanations, $G$ share and generic disturbance. Disturbance was matched on one prompt's unsteered pass only; disturbance during generation, and on other text, was not matched. Content specificity at rank~1 rests on J30's admiring-word control, which was not repeated at rank~2.
+  \item \textbf{Not shown: where the rest of the effect goes.} Removing more candidate directions disrupts generation (rank 16), so this design cannot follow the remainder further.
+  \item \textbf{Judging.} Two AI judges, no human check on J31's samples, and absolute rates inflated relative to one human rater on J30's samples.
+\end{itemize}
