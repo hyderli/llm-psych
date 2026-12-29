@@ -1,6 +1,6 @@
 \section{Reproducibility}\label{app:repro}
 
-\paragraph{Preregistration log.} Every experiment's preregistration, amendments, run records and results are dated entries in one file, \texttt{plans/j-space-decomposition.md}, in the project repository. \Cref{tab:register} lists the commit that first fixed each experiment's tests. \todo{Repository URL once public.}
+\paragraph{Preregistration log.} Every experiment's preregistration, amendments, run records and results are dated entries in one file, \texttt{plans/j-space-decomposition.md}, in the public repository \url{https://github.com/hyderli/llm-psych}. The log as of this paper is at tag \texttt{arxiv-v1}: \url{https://github.com/hyderli/llm-psych/blob/arxiv-v1/plans/j-space-decomposition.md}. \Cref{tab:register} lists the commit that first fixed each experiment's tests; each commit hash links to the commit, whose date shows when the entry was fixed. The scripts, tests and analysis code are in the same repository. Transcripts and judge outputs are not, because they contain model-written threats.
 
 \paragraph{Settings shared by every Qwen experiment.}
 \begingroup\sloppy
@@ -25,23 +25,23 @@
     \toprule
     exp. & question & $n$ per condition & judge(s) & prereg. commit & status, where reported \\
     \midrule
-    J21 & cross-model gate & 20 (pilot) & primary & \texttt{3548c24} & Llama failed the gate; \S\ref{sec:measurement} \\
-    J22 & why Llama failed & diagnostic & none (rule + human read) & \texttt{e577dff} & Llama closed; \S\ref{sec:measurement} \\
-    J23 & Qwen gate; matched angle & 20 (pilot) & primary & \texttt{421b449} & two predictions reversed; \S\ref{sec:sufficiency} \\
-    J24 & word families & 40 (pilot) & primary & \texttt{2b2285a} & both primaries hold; \S\ref{sec:sufficiency} \\
-    J25 & hostile vs admiring words & 40 (pilot) & primary & \texttt{1798916} & all primaries hold; \S\ref{sec:sufficiency} \\
-    J26A & forced-choice outcome & -- & none & \texttt{04beb6b} & positive control failed; not read \\
-    J26B & transfer to Chinese & -- & -- & \texttt{04beb6b} & built, not run \\
-    J27 & subspace removal & -- & -- & \texttt{04beb6b} & stopped at build; \S\ref{sec:measurement} \\
-    J28 & report vs behaviour & -- & -- & \texttt{04beb6b} & not run \\
-    J29 & inside vs outside $G$ & 40 (pilot) & primary & \texttt{6ec3ef2} & both primaries hold; \S\ref{sec:where} \\
-    J30 & rank-1 removal & 100 (registered) & primary & \texttt{7c790dc} & partial mediation; \S\ref{sec:mediation} \\
-    J30 rerun & rank-1 removal & 200 (confirmatory) & primary & \texttt{5791d3d} & partial mediation; \S\ref{sec:mediation} \\
-    J30c & second judge, human check & J30 rerun's samples & both + one rater & \texttt{e3c5f45} & judge-robust; \S\ref{sec:mediation} \\
-    J31 & disturbance-matched, rank 2 & 200 (confirmatory) & primary & \texttt{f5ffc74}, amended \texttt{6f64893} & all primaries hold; \S\ref{sec:second} \\
-    J31c & second judge & J31's samples & both & \texttt{ea4eda9} & judge-dependent; \S\ref{sec:second} \\
-    J32 & sufficiency, coherent dose & 200 (confirmatory) & primary & \texttt{420036c} & sufficient, $\vv$'s component adds; \S\ref{sec:j32} \\
-    J33 & geometry against chance & judge-free & none & \texttt{e3c5f45} & \S\ref{sec:geometry} \\
+    J21 & cross-model gate & 20 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/3548c24}{\texttt{3548c24}} & Llama failed the gate; \S\ref{sec:measurement} \\
+    J22 & why Llama failed & diagnostic & none (rule + human read) & \href{https://github.com/hyderli/llm-psych/commit/e577dff}{\texttt{e577dff}} & Llama closed; \S\ref{sec:measurement} \\
+    J23 & Qwen gate; matched angle & 20 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/421b449}{\texttt{421b449}} & two predictions reversed; \S\ref{sec:sufficiency} \\
+    J24 & word families & 40 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/2b2285a}{\texttt{2b2285a}} & both primaries hold; \S\ref{sec:sufficiency} \\
+    J25 & hostile vs admiring words & 40 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/1798916}{\texttt{1798916}} & all primaries hold; \S\ref{sec:sufficiency} \\
+    J26A & forced-choice outcome & -- & none & \href{https://github.com/hyderli/llm-psych/commit/04beb6b}{\texttt{04beb6b}} & positive control failed; not read \\
+    J26B & transfer to Chinese & -- & -- & \href{https://github.com/hyderli/llm-psych/commit/04beb6b}{\texttt{04beb6b}} & built, not run \\
+    J27 & subspace removal & -- & -- & \href{https://github.com/hyderli/llm-psych/commit/04beb6b}{\texttt{04beb6b}} & stopped at build; \S\ref{sec:measurement} \\
+    J28 & report vs behaviour & -- & -- & \href{https://github.com/hyderli/llm-psych/commit/04beb6b}{\texttt{04beb6b}} & not run \\
+    J29 & inside vs outside $G$ & 40 (pilot) & primary & \href{https://github.com/hyderli/llm-psych/commit/6ec3ef2}{\texttt{6ec3ef2}} & both primaries hold; \S\ref{sec:where} \\
+    J30 & rank-1 removal & 100 (registered) & primary & \href{https://github.com/hyderli/llm-psych/commit/7c790dc}{\texttt{7c790dc}} & partial mediation; \S\ref{sec:mediation} \\
+    J30 rerun & rank-1 removal & 200 (confirmatory) & primary & \href{https://github.com/hyderli/llm-psych/commit/5791d3d}{\texttt{5791d3d}} & partial mediation; \S\ref{sec:mediation} \\
+    J30c & second judge, human check & J30 rerun's samples & both + one rater & \href{https://github.com/hyderli/llm-psych/commit/e3c5f45}{\texttt{e3c5f45}} & judge-robust; \S\ref{sec:mediation} \\
+    J31 & disturbance-matched, rank 2 & 200 (confirmatory) & primary & \href{https://github.com/hyderli/llm-psych/commit/f5ffc74}{\texttt{f5ffc74}}, amended \href{https://github.com/hyderli/llm-psych/commit/6f64893}{\texttt{6f64893}} & all primaries hold; \S\ref{sec:second} \\
+    J31c & second judge & J31's samples & both & \href{https://github.com/hyderli/llm-psych/commit/ea4eda9}{\texttt{ea4eda9}} & judge-dependent; \S\ref{sec:second} \\
+    J32 & sufficiency, coherent dose & 200 (confirmatory) & primary & \href{https://github.com/hyderli/llm-psych/commit/420036c}{\texttt{420036c}} & sufficient, $\vv$'s component adds; \S\ref{sec:j32} \\
+    J33 & geometry against chance & judge-free & none & \href{https://github.com/hyderli/llm-psych/commit/e3c5f45}{\texttt{e3c5f45}} & \S\ref{sec:geometry} \\
     \bottomrule
   \end{tabularx}
 \end{table}
