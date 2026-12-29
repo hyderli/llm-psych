@@ -32,7 +32,8 @@ Scope, decided 2026-12-11:
 > other hostile-word direction (0.42–0.51), depending on the AI judge. Neither
 > is explained by how much removing the directions disturbs the model: random
 > controls matched on that disturbance leave threats unchanged on average, and
-> every test holds under both judges. The rest of the effect's route is open.
+> every test holds under both judges. Half or more of the effect does not depend on either direction, and
+> what it does depend on is not yet known.
 
 Every section either supports this claim, bounds it, or explains how it was
 measured. Nothing in the paper claims anything about self-reports: J28 (report
