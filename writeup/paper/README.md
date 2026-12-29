@@ -9,6 +9,11 @@ Build, from the repo root:
     python writeup/paper/make_figures.py      # F1-F8 and F2b -> writeup/paper/figures/
     cd writeup/paper && latexmk -pdf main.tex
 
+To send the draft to someone before the arXiv post, build a copy with a red
+"please don't share" line on every page (the normal build is unchanged):
+
+    cd writeup/paper && latexmk -pdf -jobname=Seker_preprint_DRAFT_do-not-share_<date> -usepretex='\def\draftcopy{}' main.tex
+
 LaTeX packages beyond a basic install: `tabularx`, `xurl`, `booktabs`, `cleveref`
 (TeX Live: `texlive-latex-extra`). arXiv has all of them.
 
